@@ -1,4 +1,4 @@
-# 🛒 Boutique WhatsApp
+# 🛒 Boutique Djan National
 
 Une boutique e-commerce moderne permettant aux clients d'acheter des produits **sans créer de compte**.
 
