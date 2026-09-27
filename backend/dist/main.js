@@ -1,8 +1,26 @@
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
+import helmet from 'helmet';
+import { mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { AppModule } from './app.module.js';
+import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
+import { getCorsOptions } from './config/cors.config.js';
+import { setupSwagger } from './swagger.js';
+const uploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
 async function bootstrap() {
+    mkdirSync(join(uploadDirectory, 'products'), { recursive: true });
     const app = await NestFactory.create(AppModule);
-    await app.listen(process.env.PORT ?? 3000);
+    const config = app.get(ConfigService);
+    app.use(helmet());
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalFilters(new AllExceptionsFilter());
+    app.enableCors(getCorsOptions(config.get('NODE_ENV'), config.get('CORS_ORIGINS')));
+    app.useStaticAssets(uploadDirectory, { prefix: '/uploads/' });
+    setupSwagger(app);
+    await app.listen(config.get('PORT', 3000));
 }
 await bootstrap();
 //# sourceMappingURL=main.js.map

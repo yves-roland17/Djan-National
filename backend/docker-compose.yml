@@ -1,0 +1,38 @@
+services:
+  backend:
+    build: .
+    ports:
+      - '3000:3000'
+    env_file: .env
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: ''
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: boutique_whatsapp
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - productuploads:/app/uploads
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: boutique_whatsapp
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d boutique_whatsapp']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  productuploads:

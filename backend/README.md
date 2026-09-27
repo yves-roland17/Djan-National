@@ -31,6 +31,43 @@
 $ npm install
 ```
 
+## PostgreSQL
+
+Copy `.env.example` to `.env`, then start PostgreSQL:
+
+```bash
+docker run --name boutique-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=boutique_whatsapp -p 5432:5432 -d postgres:16
+```
+
+Start the API with `npm run start:dev`. In non-production environments, TypeORM synchronizes entities automatically; synchronization is disabled in production. Use migrations for schema changes before deploying to production.
+
+Generate and apply migrations with:
+
+```bash
+npm run migration:generate -- src/migrations/InitialSchema
+npm run migration:run
+```
+
+Migration generation requires entity classes and a reachable database. The CLI always disables schema synchronization.
+
+Set `DATABASE_URL` for Neon or another managed PostgreSQL provider; it takes precedence over the separate local database variables and enables TLS. In production, `synchronize` is disabled. `npm run start:prod` applies compiled migrations before starting the API.
+
+## Docker deployment
+
+Copy `.env.example` to `.env`, then run `docker compose up --build` for the API and local PostgreSQL. The compose setup persists the database and local uploads in named volumes.
+
+For a production host, configure `DATABASE_URL`, `JWT_SECRET`, `WHATSAPP_BUSINESS_PHONE`, `NODE_ENV=production`, `CORS_ORIGINS`, and `PORT`. Uploaded product images still use local disk; configure persistent storage or object storage before deploying multiple/ephemeral instances.
+
+## Admin authentication
+
+Replace the example `JWT_SECRET` in `.env` with a random value of at least 32 characters. Build the project, then create the first admin by setting `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the shell and running `npm run admin:create`. The password must be at least 12 characters and is stored as a bcrypt hash; the script prints only the admin email. PostgreSQL must be available.
+
+Authenticate with `POST /auth/login` using the admin email and password. Send the returned `accessToken` as a `Bearer` token for category and product mutations and order administration. Product/category reads, login, and `POST /orders` remain public.
+
+## API security
+
+Helmet sets standard security headers. Requests are limited to 30 per minute per IP, with login limited to 5 per minute. In production, set `NODE_ENV=production` and `CORS_ORIGINS` to a comma-separated list of exact frontend origins, such as `https://shop.example.com,https://admin.example.com`; development allows any origin. Startup validates the database, WhatsApp phone, JWT secret, and production CORS configuration.
+
 ## Compile and run the project
 
 ```bash
