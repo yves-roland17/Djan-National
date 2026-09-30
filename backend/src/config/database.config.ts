@@ -10,7 +10,7 @@ interface DatabaseOptions {
   username?: string;
   password?: string;
   database?: string;
-  ssl?: { rejectUnauthorized: false };
+  ssl?: { rejectUnauthorized: boolean } | false;
   entities: string[];
   migrations: string[];
   synchronize: boolean;

@@ -7,8 +7,8 @@ interface DatabaseOptions {
     password?: string;
     database?: string;
     ssl?: {
-        rejectUnauthorized: false;
-    };
+        rejectUnauthorized: boolean;
+    } | false;
     entities: string[];
     migrations: string[];
     synchronize: boolean;
