@@ -1,5 +1,24 @@
-# Vue 3 + TypeScript + Vite
+# Djan National — Frontend (Vue 3 + TypeScript)
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Boutique en ligne, commande sans compte, finalisation via WhatsApp. PWA installable.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Démarrage
+```bash
+npm install
+cp .env.example .env   # renseigner VITE_API_URL et VITE_WHATSAPP_NUMBER
+npm run dev
+npm run build          # typecheck + build + service worker
+```
+
+## Variables d'environnement
+- `VITE_API_URL` : URL de l'API NestJS
+- `VITE_ASSETS_URL` : préfixe des images si l'API renvoie des chemins relatifs (optionnel)
+- `VITE_WHATSAPP_NUMBER` : numéro de la boutique, format international sans `+`
+
+## Contrat API attendu (§14 du cahier des charges)
+- `GET /products`, `GET /products/:id`, `GET /categories`
+- `POST /orders` avec `{ customer: { fullName, phone, deliveryLocation, deliveryDetails? }, comment?, items: [{ productId, quantity }] }`
+  → doit renvoyer au minimum `{ reference }`. Si présents, `subtotal`, `deliveryFee`, `total`, `whatsappUrl` ou `whatsappMessage` sont utilisés ; sinon le message WhatsApp est construit côté client.
+
+## À remplacer
+Icônes `public/pwa-*.png`, `public/favicon.svg`, image du hero (`HomeView.vue`) : ce sont des placeholders.

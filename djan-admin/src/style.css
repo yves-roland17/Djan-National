@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body{background:linear-gradient(135deg,#e0f2fe 0%,#ffedd5 50%,#fed7aa 100%);background-attachment:fixed;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.glass{background:rgba(255,255,255,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 32px rgba(31,38,135,.07)}
+.inp{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:.75rem;padding:.55rem .8rem;width:100%;font-size:.875rem}
+.inp:focus{outline:none;background:#fff;border-color:#2c3e50}
+.btn{background:#2c3e50;color:#fff;border-radius:.75rem;padding:.55rem 1rem;font-size:.875rem;font-weight:500}
+.btn:hover{background:#1f2d3a}.btn2{background:rgba(255,255,255,.7);border-radius:.75rem;padding:.55rem 1rem;font-size:.875rem}
+.btn2:hover{background:#fff}
+th{text-align:left;font-weight:500;font-size:.75rem;text-transform:uppercase;color:#6b7280;padding:.6rem .8rem}td{padding:.6rem .8rem}
+tbody tr{border-top:1px solid rgba(255,255,255,.7)}
