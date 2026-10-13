@@ -66,6 +66,8 @@ export class OrdersService {
         items: orderItems,
         total: totalCents / 100,
         status: OrderStatus.PENDING,
+        deliveryDetails: dto.deliveryDetails?.trim() || null,
+        comment: dto.comment?.trim() || null,
       });
 
       const savedOrder = await manager.save(order);

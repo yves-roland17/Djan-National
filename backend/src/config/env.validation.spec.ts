@@ -50,4 +50,26 @@ describe('environmentValidationSchema', () => {
     expect(value.DATABASE_PORT).toBe(5432);
     expect(value.PORT).toBe(3000);
   });
+
+  it('accepts MinIO settings when all required values are provided', () => {
+    const { error } = environmentValidationSchema.validate({
+      ...validEnvironment,
+      MINIO_ENDPOINT: 'http://localhost:9000',
+      MINIO_PUBLIC_URL: 'http://localhost:9000',
+      MINIO_BUCKET: 'djan-products',
+      MINIO_ACCESS_KEY: 'test-access-key',
+      MINIO_SECRET_KEY: 'test-secret-key',
+    });
+
+    expect(error).toBeUndefined();
+  });
+
+  it('rejects partial MinIO settings', () => {
+    const { error } = environmentValidationSchema.validate({
+      ...validEnvironment,
+      MINIO_ENDPOINT: 'http://localhost:9000',
+    });
+
+    expect(error).toBeDefined();
+  });
 });

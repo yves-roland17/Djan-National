@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const http = axios.create({
-  baseURL: (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, ''),
+  baseURL: (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/+$/, ''),
   timeout: 15000,
 })
 
@@ -30,4 +30,3 @@ export function getErrorMessage(err: unknown): string {
   if (status >= 500) return 'Le serveur rencontre un problème. Réessayez dans quelques instants.'
   return serverMessage ?? 'Une erreur est survenue. Réessayez.'
 }
-

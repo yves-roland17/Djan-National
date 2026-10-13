@@ -5,9 +5,8 @@ import ProductCard from '@/components/ProductCard.vue'
 import { useCatalogStore } from '@/stores/catalog'
 import { hasPromo } from '@/utils/product'
 
-// Image de la maquette : à remplacer par une image de la boutique (ex. /hero.jpg dans public/).
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1523381294911-8d3cead13475?auto=format&fit=crop&w=1600&q=80'
+//Image de la maquette : à remplacer par une image de la boutique (ex. /hero.jpg dans public/).
+const HERO_IMAGE ='home1.jpeg'
 
 const catalog = useCatalogStore()
 
@@ -22,7 +21,7 @@ const promos = computed(() => catalog.products.filter(hasPromo).slice(0, 4))
 <template>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <section class="relative mb-12 h-[70vh] overflow-hidden rounded-3xl shadow-2xl">
-      <img :src="HERO_IMAGE" alt="" class="absolute inset-0 h-full w-full object-cover" />
+      <img :src="HERO_IMAGE" alt="" class="absolute inset-0 h-full w-full  object-cover"/>
       <div class="absolute inset-0 bg-black/20"></div>
       <div class="glass-panel absolute inset-x-0 bottom-10 mx-auto w-[90%] rounded-2xl p-8 text-center md:w-[60%] lg:w-[40%]">
         <h1 class="mb-4 font-serif text-3xl font-bold text-gray-900 md:text-4xl">

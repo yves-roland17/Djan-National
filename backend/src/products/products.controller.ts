@@ -15,22 +15,11 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
-import { randomUUID } from 'node:crypto';
-import { dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { diskStorage } from 'multer';
+import { memoryStorage } from 'multer';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { ProductsService } from './products.service.js';
-
-const uploadDirectory = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  'uploads',
-  'products',
-);
 
 @Controller('products')
 @ApiTags('products')
@@ -47,6 +36,13 @@ export class ProductsController {
   @Get()
   findAll(@Query() query: QueryProductDto) {
     return this.productsService.findAll(query, true);
+  }
+
+  @Get('admin/all')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  findAllForAdmin(@Query() query: QueryProductDto) {
+    return this.productsService.findAll(query);
   }
 
   @Get(':id')
@@ -88,17 +84,18 @@ export class ProductsController {
   })
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: uploadDirectory,
-        filename: (_request, file, callback) => {
-          callback(null, `${randomUUID()}${extname(file.originalname)}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: (_request, file, callback) => {
-        if (!file.mimetype.startsWith('image/')) {
+        if (
+          !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(
+            file.mimetype,
+          )
+        ) {
           callback(
-            new BadRequestException('Le fichier doit être une image'),
+            new BadRequestException(
+              'Format image non pris en charge. Utilisez JPEG, PNG, WebP ou GIF.',
+            ),
             false,
           );
           return;
@@ -112,7 +109,6 @@ export class ProductsController {
     @UploadedFile() file: Express.Multer.File | undefined,
   ) {
     if (!file) throw new BadRequestException('Fichier image requis');
-    const url = `/uploads/products/${file.filename}`;
-    return this.productsService.addImage(id, url);
+    return this.productsService.addImage(id, file);
   }
 }

@@ -14,6 +14,8 @@ describe('WhatsappService', () => {
         phone: '+2250102030405',
         address: 'Abidjan',
       },
+      deliveryDetails: 'Près de la pharmacie',
+      comment: 'Appeler à l’arrivée',
       items: [
         {
           product: { name: 'Sac' },
@@ -29,6 +31,8 @@ describe('WhatsappService', () => {
     expect(link).toMatch(/^https:\/\/wa\.me\/2250700000000\?text=/);
     expect(message).toContain('Nouvelle commande #ABCDEF12');
     expect(message).toContain('Client : Ada Lovelace');
+    expect(message).toContain('Précisions : Près de la pharmacie');
+    expect(message).toContain('Commentaire : Appeler à l’arrivée');
     expect(message).toContain('Sac x2');
     expect(message).toContain('Total :');
   });

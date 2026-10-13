@@ -12,6 +12,7 @@ import {
 } from 'typeorm';
 import { Category } from '../categories/category.entity.js';
 import { ProductImage } from './product-image.entity.js';
+import { ProductImageStorageService } from './product-image-storage.service.js';
 import { Product } from './product.entity.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
@@ -26,6 +27,7 @@ export class ProductsService {
     private readonly categoryRepository: Repository<Category>,
     @InjectRepository(ProductImage)
     private readonly imageRepository: Repository<ProductImage>,
+    private readonly imageStorage: ProductImageStorageService,
   ) {}
 
   async create(dto: CreateProductDto) {
@@ -84,11 +86,16 @@ export class ProductsService {
 
   async remove(id: string) {
     const product = await this.findOne(id);
+    for (const image of product.images) {
+      await this.imageStorage.delete(image.url);
+    }
     return this.productRepository.remove(product);
   }
 
-  async addImage(productId: string, url: string, position = 0) {
+  async addImage(productId: string, file: Express.Multer.File) {
     const product = await this.findOne(productId);
+    const position = product.images.length;
+    const url = await this.imageStorage.upload(file);
     const image = this.imageRepository.create({ url, position, product });
     return this.imageRepository.save(image);
   }
@@ -98,6 +105,7 @@ export class ProductsService {
       where: { id: imageId },
     });
     if (!image) throw new NotFoundException('Image introuvable');
+    await this.imageStorage.delete(image.url);
     return this.imageRepository.remove(image);
   }
 

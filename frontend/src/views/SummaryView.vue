@@ -12,7 +12,6 @@ import { useCheckoutStore } from '@/stores/checkout'
 import type { PlacedOrder } from '@/types'
 import { formatPrice } from '@/utils/format'
 import { PLACEHOLDER_IMAGE } from '@/utils/product'
-import { buildOrderMessage, whatsappLink } from '@/utils/whatsapp'
 
 const router = useRouter()
 const cart = useCartStore()
@@ -30,30 +29,36 @@ async function confirm() {
   try {
     // 1. Le backend crée la commande (contrôle serveur des prix et du stock) et renvoie la référence.
     const order = await createOrder({
-      customer: {
-        fullName: c.fullName.trim(),
-        phone: c.phone.trim(),
-        deliveryLocation: c.deliveryLocation.trim(),
-        deliveryDetails: c.deliveryDetails.trim() || undefined,
-      },
+      fullName: c.fullName.trim(),
+      phone: c.phone.trim(),
+      address: c.deliveryLocation.trim(),
+      deliveryDetails: c.deliveryDetails.trim() || undefined,
       comment: c.comment.trim() || undefined,
       items: cart.items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
     })
 
-    const subtotal = order.subtotal ?? cart.subtotal
-    const deliveryFee = order.deliveryFee ?? null
+    const subtotal = order.subtotal
+    const placedItems = order.items.map((orderItem) => {
+      const cartItem = cart.items.find((item) => String(item.productId) === String(orderItem.productId))
+      return {
+        productId: orderItem.productId,
+        name: orderItem.productName,
+        image: cartItem?.image ?? null,
+        unitPrice: orderItem.unitPrice,
+        regularPrice: orderItem.unitPrice,
+        stock: cartItem?.stock ?? orderItem.quantity,
+        quantity: orderItem.quantity,
+      }
+    })
     const placed: PlacedOrder = {
       reference: order.reference,
       customer: { ...c },
-      items: cart.items.map((i) => ({ ...i })),
+      items: placedItems,
       subtotal,
-      deliveryFee,
-      total: order.total ?? subtotal + (deliveryFee ?? 0),
-      whatsappUrl: '',
+      deliveryFee: order.deliveryFee,
+      total: order.total,
+      whatsappUrl: order.whatsappUrl,
     }
-    // 2. Lien WhatsApp : celui du backend s'il en fournit un, sinon message construit ici.
-    placed.whatsappUrl =
-      order.whatsappUrl ?? whatsappLink(order.whatsappMessage ?? buildOrderMessage(placed))
 
     checkout.setLastOrder(placed)
     cart.clear()

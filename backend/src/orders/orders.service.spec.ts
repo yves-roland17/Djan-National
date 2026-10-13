@@ -65,6 +65,8 @@ describe('OrdersService', () => {
     const result = await service.create({
       fullName: 'Ada Lovelace',
       phone: '+15551234567',
+      deliveryDetails: 'Près de la pharmacie',
+      comment: 'Appeler à l’arrivée',
       items: [{ productId: product.id, quantity: 2 }],
     });
 
@@ -80,6 +82,13 @@ describe('OrdersService', () => {
       lock: { mode: 'pessimistic_write' },
     });
     expect(product.stock).toBe(3);
+    expect(manager.create).toHaveBeenCalledWith(
+      Order,
+      expect.objectContaining({
+        deliveryDetails: 'Près de la pharmacie',
+        comment: 'Appeler à l’arrivée',
+      }),
+    );
     expect(whatsappService.generateOrderLink).toHaveBeenCalledWith(fullOrder);
     expect(result).toEqual({
       order: fullOrder,

@@ -30,6 +30,12 @@ export class Order {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total: number;
 
+  @Column({ type: 'text', nullable: true })
+  deliveryDetails: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  comment: string | null;
+
   @Column({ type: 'enum', enum: OrderStatus, default: OrderStatus.PENDING })
   status: OrderStatus;
 

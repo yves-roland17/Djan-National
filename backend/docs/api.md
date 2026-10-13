@@ -6,7 +6,7 @@ En développement, l'API est disponible par défaut sur `http://localhost:3000`.
 
 - Documentation interactive Swagger : `GET /api/docs`
 - Racine de test : `GET /` retourne la chaîne `Hello World!`
-- Les fichiers image sont servis depuis `/uploads/`.
+- Les images produit sont stockées dans MinIO et servies depuis l'URL publique configurée.
 
 Les réponses sont au format JSON, sauf l'envoi d'une image. Les listes ne sont pas paginées. Les routes de lecture du catalogue sont publiques; les routes de gestion nécessitent un jeton administrateur.
 
@@ -44,7 +44,7 @@ Pour les routes protégées, envoyer le jeton dans l'en-tête :
 Authorization: Bearer <jwt>
 ```
 
-Un compte administrateur se crée côté serveur avec `npm run admin:create`; il n'existe pas de route publique d'inscription. Une connexion incorrecte renvoie `401`. La route de connexion est limitée à 5 requêtes par minute.
+Un compte administrateur se crée côté serveur avec `npm run admin:create`; il n'existe pas de route publique d'inscription. Depuis `backend`, définir `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans le fichier `.env` (mot de passe d'au moins 12 caractères), puis lancer la commande. Ces variables peuvent aussi être fournies directement dans l'environnement du processus. Une connexion incorrecte renvoie `401`. La route de connexion est limitée à 5 requêtes par minute.
 
 ## Routes
 
@@ -57,6 +57,7 @@ Un compte administrateur se crée côté serveur avec `npm run admin:create`; il
 | `PATCH`  | `/categories/:id`           | Admin  | Modifier une catégorie                              |
 | `DELETE` | `/categories/:id`           | Admin  | Supprimer une catégorie                             |
 | `GET`    | `/products`                 | Public | Lister les produits actifs, avec filtres optionnels |
+| `GET`    | `/products/admin/all`       | Admin  | Lister tous les produits, y compris inactifs        |
 | `GET`    | `/products/:id`             | Public | Lire un produit                                     |
 | `POST`   | `/products`                 | Admin  | Créer un produit                                    |
 | `PATCH`  | `/products/:id`             | Admin  | Modifier un produit                                 |
@@ -96,6 +97,8 @@ Exemple de création (`POST /categories`) :
 
 Exemple : `GET /products?categoryId=<uuid>&search=t-shirt`.
 
+L'administration peut utiliser `GET /products/admin/all` avec un jeton Bearer pour gérer aussi les produits désactivés. Cette route accepte les mêmes filtres et renvoie les produits actifs comme inactifs.
+
 Une lecture de produit (`GET /products/:id`) inclut sa catégorie et ses images. Exemple de création (`POST /products`) :
 
 ```json
@@ -113,7 +116,11 @@ Une lecture de produit (`GET /products/:id`) inclut sa catégorie et ses images.
 
 ### Images produit
 
-Envoyer `POST /products/:id/images` avec `Content-Type: multipart/form-data` et un champ fichier nommé `file`. Seuls les fichiers image jusqu'à 5 Mo sont acceptés. La réponse contient l'image créée, dont `url` est un chemin relatif, par exemple `/uploads/products/<nom-fichier>`. Pour construire une URL affichable, préfixer ce chemin avec la base URL de l'API. Supprimer avec `DELETE /products/images/:imageId`.
+Envoyer `POST /products/:id/images` avec `Content-Type: multipart/form-data` et un champ fichier nommé `file`. Les formats acceptés sont JPEG, PNG, WebP et GIF, jusqu'à 5 Mo. Le backend transfère le fichier à MinIO ; la réponse contient une URL publique absolue enregistrée dans `product_images.url`, directement utilisable par la boutique. Supprimer avec `DELETE /products/images/:imageId` supprime l'objet MinIO puis l'enregistrement.
+
+Configurer `MINIO_ENDPOINT` (adresse utilisée par le backend), `MINIO_PUBLIC_URL` (adresse joignable par le navigateur), `MINIO_BUCKET`, `MINIO_ACCESS_KEY` et `MINIO_SECRET_KEY`. Le bucket doit autoriser la lecture anonyme des objets produit ; les identifiants d'écriture restent privés au backend. Pour le développement local avec Docker Compose, le bucket `djan-products` est créé et configuré automatiquement en lecture publique. Remplacer impérativement les identifiants par défaut avant toute exposition hors développement.
+
+Pour démarrer le stack local, depuis `backend`, renseigner les variables MinIO dans `.env` (ou utiliser les valeurs réservées au développement de Compose), puis lancer `docker compose up -d`. MinIO est disponible sur `http://localhost:9000` et sa console sur `http://localhost:9001`. Si le backend est lancé directement avec `npm run start:dev`, utiliser `MINIO_ENDPOINT=http://localhost:9000` et démarrer MinIO ainsi que le service `minio-init` avec Compose. En production, `MINIO_PUBLIC_URL` doit être l'URL HTTPS publique du bucket ou du proxy/CDN placé devant lui.
 
 ## Commandes
 
@@ -124,6 +131,8 @@ La création est publique. Exemple (`POST /orders`) :
   "fullName": "Ada Lovelace",
   "phone": "+2250700000000",
   "address": "Abidjan, Cocody",
+  "deliveryDetails": "Près de la pharmacie",
+  "comment": "Appeler à l'arrivée",
   "items": [
     {
       "productId": "d9428888-122b-11e1-b85c-61cd3cbb3210",
@@ -133,7 +142,9 @@ La création est publique. Exemple (`POST /orders`) :
 }
 ```
 
-`fullName`, `phone` et `items` sont requis; `address` est optionnel. `items` doit contenir au moins un article. Chaque `productId` doit être un UUID et `quantity` un entier supérieur ou égal à 1. Le serveur calcule le total depuis les prix en base, décrémente le stock dans la même transaction et renvoie :
+`fullName`, `phone` et `items` sont requis; `address`, `deliveryDetails` et `comment` sont optionnels. Les précisions de livraison sont limitées à 500 caractères et le commentaire à 1000 caractères. `items` doit contenir au moins un article. Chaque `productId` doit être un UUID et `quantity` un entier supérieur ou égal à 1. Le serveur calcule le total depuis les prix en base, décrémente le stock dans la même transaction, enregistre les précisions et commentaires, puis les inclut dans le message WhatsApp.
+
+La migration `AddOrderDeliveryDetailsAndComment` ajoute les colonnes correspondantes à `orders`. Elle est appliquée automatiquement par `npm run start:prod`; pour une base de production, reconstruire le backend avec la migration incluse avant le redémarrage.
 
 ```json
 {

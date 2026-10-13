@@ -9,16 +9,18 @@ export interface Category {
 export interface ProductImage {
   id: Id
   url: string
-  isPrimary: boolean
+  position?: number
+  isPrimary?: boolean
 }
 
 export interface Product {
   id: Id
   name: string
-  description: string
+  description: string | null
   price: number
   discountPrice?: number | null
   stock: number
+  isActive?: boolean
   categoryId?: Id | null
   category?: Category | null
   images?: ProductImage[]
@@ -46,33 +48,56 @@ export interface CustomerInfo {
 }
 
 export interface OrderItem {
-  productId?: Id
+  productId: Id
   productName: string
   quantity: number
   unitPrice: number
   subtotal: number
 }
 
-/** Réponse de POST /orders. Seule `reference` est indispensable ; le reste est utilisé s'il est renvoyé. */
-export interface Order {
-  id?: Id
-  reference: string
-  subtotal?: number
-  deliveryFee?: number | null
-  total?: number
-  status?: string
-  items?: OrderItem[]
-  whatsappUrl?: string
-  whatsappMessage?: string
-}
-
-export interface CreateOrderPayload {
+/** Commande retournée par l'API NestJS. */
+export interface ApiOrder {
+  id: Id
+  total: number | string
+  status: string
+  createdAt: string
+  deliveryDetails: string | null
+  comment: string | null
   customer: {
     fullName: string
     phone: string
-    deliveryLocation: string
-    deliveryDetails?: string
+    address: string | null
   }
+  items: {
+    quantity: number
+    unitPrice: number | string
+    product: { id: Id; name: string }
+  }[]
+}
+
+/** Réponse brute de POST /orders. */
+export interface CreateOrderResponse {
+  order: ApiOrder
+  whatsappLink: string
+}
+
+/** Réponse de POST /orders normalisée pour l'interface. */
+export interface Order {
+  id: Id
+  reference: string
+  subtotal: number
+  deliveryFee: number | null
+  total: number
+  status: string
+  items: OrderItem[]
+  whatsappUrl: string
+}
+
+export interface CreateOrderPayload {
+  fullName: string
+  phone: string
+  address: string
+  deliveryDetails?: string
   comment?: string
   items: { productId: Id; quantity: number }[]
 }

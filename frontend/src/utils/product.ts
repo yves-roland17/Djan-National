@@ -1,6 +1,8 @@
 import type { Product } from '@/types'
 
-const ASSETS_URL = (import.meta.env.VITE_ASSETS_URL ?? '').replace(/\/$/, '')
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+const DEFAULT_ASSETS_URL = /^https?:\/\//i.test(API_URL) ? new URL(API_URL).origin : ''
+const ASSETS_URL = (import.meta.env.VITE_ASSETS_URL ?? DEFAULT_ASSETS_URL).replace(/\/+$/, '')
 export const PLACEHOLDER_IMAGE = '/placeholder.svg'
 
 export function resolveAsset(url: string): string {
