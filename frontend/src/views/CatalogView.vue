@@ -115,7 +115,7 @@ function reset() {
 
     <template v-else>
       <p class="mb-4 text-sm text-gray-600" aria-live="polite">{{ results.length }} produit(s)</p>
-      <div v-if="results.length" class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div v-if="results.length" class="catalog-grid grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
         <ProductCard v-for="p in results" :key="p.id" :product="p" />
       </div>
       <div v-else class="glass-panel rounded-2xl p-12 text-center">

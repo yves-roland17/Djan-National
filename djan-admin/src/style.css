@@ -4,10 +4,28 @@
 
 body{background:linear-gradient(135deg,#e0f2fe 0%,#ffedd5 50%,#fed7aa 100%);background-attachment:fixed;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .glass{background:rgba(255,255,255,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 32px rgba(31,38,135,.07)}
-.inp{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:.75rem;padding:.55rem .8rem;width:100%;font-size:.875rem}
-.inp:focus{outline:none;background:#fff;border-color:#2c3e50}
-.btn{background:#2c3e50;color:#fff;border-radius:.75rem;padding:.55rem 1rem;font-size:.875rem;font-weight:500}
-.btn:hover{background:#1f2d3a}.btn2{background:rgba(255,255,255,.7);border-radius:.75rem;padding:.55rem 1rem;font-size:.875rem}
-.btn2:hover{background:#fff}
+.inp{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:.75rem;padding:.55rem .8rem;width:100%;font-size:.875rem;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.inp:focus{outline:none;background:#fff;border-color:#2c3e50;box-shadow:0 0 0 3px rgba(44,62,80,.1)}
+.btn{background:#2c3e50;color:#fff;border-radius:.75rem;padding:.55rem 1rem;font-size:.875rem;font-weight:500;transition:background .2s ease,transform .2s ease,box-shadow .2s ease}
+.btn:hover{background:#1f2d3a;transform:translateY(-1px);box-shadow:0 5px 12px rgba(31,45,58,.16)}
+.btn2{background:rgba(255,255,255,.7);border-radius:.75rem;padding:.55rem 1rem;transition:background .2s ease,transform .2s ease}
+.btn2:hover{background:#fff;transform:translateY(-1px)}
+.btn:active,.btn2:active{transform:scale(.98)}
 th{text-align:left;font-weight:500;font-size:.75rem;text-transform:uppercase;color:#6b7280;padding:.6rem .8rem}td{padding:.6rem .8rem}
-tbody tr{border-top:1px solid rgba(255,255,255,.7)}
+tbody tr{border-top:1px solid rgba(255,255,255,.7);transition:background-color .2s ease}
+main .glass.rounded-2xl{transition:transform .25s ease,box-shadow .25s ease}
+main .glass.rounded-2xl:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(31,38,135,.1)}
+tbody tr:nth-child(-n+6){animation:fade-up .4s both}
+tbody tr:nth-child(2){animation-delay:.04s}
+tbody tr:nth-child(3){animation-delay:.08s}
+tbody tr:nth-child(4){animation-delay:.12s}
+tbody tr:nth-child(5){animation-delay:.16s}
+tbody tr:nth-child(6){animation-delay:.2s}
+main>section{animation:fade-up .3s ease both}
+body> #app .min-h-screen>.glass{animation:fade-up .45s ease both}
+.fixed.inset-0.z-50>.glass{animation:modal-enter .22s ease-out both}
+@keyframes fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modal-enter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0ms!important}
+}

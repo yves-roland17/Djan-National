@@ -22,7 +22,7 @@ function add() {
 </script>
 
 <template>
-  <article class="glass-panel group overflow-hidden rounded-2xl">
+  <article class="product-card glass-panel group overflow-hidden rounded-2xl">
     <div class="relative h-80 overflow-hidden">
       <RouterLink :to="{ name: 'product', params: { id: String(product.id) } }" tabindex="-1" aria-hidden="true">
         <img

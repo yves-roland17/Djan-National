@@ -16,7 +16,9 @@ onMounted(() => catalog.load())
   <main class="min-h-screen pb-20 pt-24">
     <OfflineBanner />
     <RouterView v-slot="{ Component, route }">
-      <component :is="Component" :key="route.path" />
+      <Transition name="page" mode="out-in">
+        <component :is="Component" :key="route.path" />
+      </Transition>
     </RouterView>
   </main>
   <AppFooter />
