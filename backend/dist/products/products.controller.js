@@ -14,15 +14,11 @@ import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post,
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
-import { randomUUID } from 'node:crypto';
-import { dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { diskStorage } from 'multer';
+import { memoryStorage } from 'multer';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { ProductsService } from './products.service.js';
-const uploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'uploads', 'products');
 let ProductsController = class ProductsController {
     productsService;
     constructor(productsService) {
@@ -33,6 +29,9 @@ let ProductsController = class ProductsController {
     }
     findAll(query) {
         return this.productsService.findAll(query, true);
+    }
+    findAllForAdmin(query) {
+        return this.productsService.findAll(query);
     }
     findOne(id) {
         return this.productsService.findOne(id);
@@ -49,8 +48,7 @@ let ProductsController = class ProductsController {
     uploadImage(id, file) {
         if (!file)
             throw new BadRequestException('Fichier image requis');
-        const url = `/uploads/products/${file.filename}`;
-        return this.productsService.addImage(id, url);
+        return this.productsService.addImage(id, file);
     }
 };
 __decorate([
@@ -69,6 +67,15 @@ __decorate([
     __metadata("design:paramtypes", [QueryProductDto]),
     __metadata("design:returntype", void 0)
 ], ProductsController.prototype, "findAll", null);
+__decorate([
+    Get('admin/all'),
+    ApiBearerAuth(),
+    UseGuards(JwtAuthGuard),
+    __param(0, Query()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [QueryProductDto]),
+    __metadata("design:returntype", void 0)
+], ProductsController.prototype, "findAllForAdmin", null);
 __decorate([
     Get(':id'),
     __param(0, Param('id')),
@@ -117,16 +124,11 @@ __decorate([
         },
     }),
     UseInterceptors(FileInterceptor('file', {
-        storage: diskStorage({
-            destination: uploadDirectory,
-            filename: (_request, file, callback) => {
-                callback(null, `${randomUUID()}${extname(file.originalname)}`);
-            },
-        }),
+        storage: memoryStorage(),
         limits: { fileSize: 5 * 1024 * 1024 },
         fileFilter: (_request, file, callback) => {
-            if (!file.mimetype.startsWith('image/')) {
-                callback(new BadRequestException('Le fichier doit être une image'), false);
+            if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.mimetype)) {
+                callback(new BadRequestException('Format image non pris en charge. Utilisez JPEG, PNG, WebP ou GIF.'), false);
                 return;
             }
             callback(null, true);

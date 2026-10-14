@@ -22,6 +22,8 @@ let Order = class Order {
     customer;
     items;
     total;
+    deliveryDetails;
+    comment;
     status;
     createdAt;
 };
@@ -41,6 +43,14 @@ __decorate([
     Column({ type: 'decimal', precision: 10, scale: 2 }),
     __metadata("design:type", Number)
 ], Order.prototype, "total", void 0);
+__decorate([
+    Column({ type: 'text', nullable: true }),
+    __metadata("design:type", Object)
+], Order.prototype, "deliveryDetails", void 0);
+__decorate([
+    Column({ type: 'text', nullable: true }),
+    __metadata("design:type", Object)
+], Order.prototype, "comment", void 0);
 __decorate([
     Column({ type: 'enum', enum: OrderStatus, default: OrderStatus.PENDING }),
     __metadata("design:type", String)

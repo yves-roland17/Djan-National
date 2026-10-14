@@ -6,5 +6,7 @@ export declare class CreateOrderDto {
     fullName: string;
     phone: string;
     address?: string;
+    deliveryDetails?: string;
+    comment?: string;
     items: CreateOrderItemDto[];
 }

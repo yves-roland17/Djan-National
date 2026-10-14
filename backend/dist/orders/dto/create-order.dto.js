@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMinSize, IsArray, IsInt, IsOptional, IsString, IsUUID, Min, ValidateNested, } from 'class-validator';
+import { ArrayMinSize, IsArray, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min, ValidateNested, } from 'class-validator';
 export class CreateOrderItemDto {
     productId;
     quantity;
@@ -29,6 +29,8 @@ export class CreateOrderDto {
     fullName;
     phone;
     address;
+    deliveryDetails;
+    comment;
     items;
 }
 __decorate([
@@ -45,8 +47,23 @@ __decorate([
     ApiPropertyOptional({ example: 'Abidjan, Cocody' }),
     IsOptional(),
     IsString(),
+    MaxLength(500),
     __metadata("design:type", String)
 ], CreateOrderDto.prototype, "address", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'Près de la pharmacie du quartier' }),
+    IsOptional(),
+    IsString(),
+    MaxLength(500),
+    __metadata("design:type", String)
+], CreateOrderDto.prototype, "deliveryDetails", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'Merci de m’appeler à l’arrivée' }),
+    IsOptional(),
+    IsString(),
+    MaxLength(1000),
+    __metadata("design:type", String)
+], CreateOrderDto.prototype, "comment", void 0);
 __decorate([
     ApiProperty({ type: CreateOrderItemDto, isArray: true, minItems: 1 }),
     IsArray(),

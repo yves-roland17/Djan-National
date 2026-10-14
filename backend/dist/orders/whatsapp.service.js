@@ -27,6 +27,10 @@ let WhatsappService = class WhatsappService {
         ];
         if (order.customer.address)
             lines.push(`Adresse : ${order.customer.address}`);
+        if (order.deliveryDetails)
+            lines.push(`Précisions : ${order.deliveryDetails}`);
+        if (order.comment)
+            lines.push(`Commentaire : ${order.comment}`);
         lines.push('', 'Détail :');
         for (const item of order.items) {
             const lineTotal = Number(item.unitPrice) * item.quantity;

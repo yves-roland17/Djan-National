@@ -12,6 +12,8 @@ export declare class Order {
     customer: Relation<Customer>;
     items: Relation<OrderItem[]>;
     total: number;
+    deliveryDetails: string | null;
+    comment: string | null;
     status: OrderStatus;
     createdAt: Date;
 }

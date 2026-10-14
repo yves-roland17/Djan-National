@@ -14,7 +14,9 @@ async function bootstrap() {
     mkdirSync(join(uploadDirectory, 'products'), { recursive: true });
     const app = await NestFactory.create(AppModule);
     const config = app.get(ConfigService);
-    app.use(helmet());
+    app.use(helmet({
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }));
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     app.useGlobalFilters(new AllExceptionsFilter());
     app.enableCors(getCorsOptions(config.get('NODE_ENV'), config.get('CORS_ORIGINS')));

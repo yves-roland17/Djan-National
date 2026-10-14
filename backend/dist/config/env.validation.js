@@ -34,5 +34,14 @@ export const environmentValidationSchema = Joi.object({
         then: Joi.string().min(1).required(),
         otherwise: Joi.string().allow('').default(''),
     }),
-});
+    MINIO_ENDPOINT: Joi.string()
+        .uri({ scheme: ['http', 'https'] })
+        .optional(),
+    MINIO_PUBLIC_URL: Joi.string()
+        .uri({ scheme: ['http', 'https'] })
+        .optional(),
+    MINIO_BUCKET: Joi.string().min(1).optional(),
+    MINIO_ACCESS_KEY: Joi.string().min(1).optional(),
+    MINIO_SECRET_KEY: Joi.string().min(1).optional(),
+}).and('MINIO_ENDPOINT', 'MINIO_PUBLIC_URL', 'MINIO_BUCKET', 'MINIO_ACCESS_KEY', 'MINIO_SECRET_KEY');
 //# sourceMappingURL=env.validation.js.map

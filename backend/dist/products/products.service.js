@@ -15,15 +15,18 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, MoreThanOrEqual, Repository, } from 'typeorm';
 import { Category } from '../categories/category.entity.js';
 import { ProductImage } from './product-image.entity.js';
+import { ProductImageStorageService } from './product-image-storage.service.js';
 import { Product } from './product.entity.js';
 let ProductsService = class ProductsService {
     productRepository;
     categoryRepository;
     imageRepository;
-    constructor(productRepository, categoryRepository, imageRepository) {
+    imageStorage;
+    constructor(productRepository, categoryRepository, imageRepository, imageStorage) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.imageRepository = imageRepository;
+        this.imageStorage = imageStorage;
     }
     async create(dto) {
         const category = await this.categoryRepository.findOne({
@@ -80,10 +83,15 @@ let ProductsService = class ProductsService {
     }
     async remove(id) {
         const product = await this.findOne(id);
+        for (const image of product.images) {
+            await this.imageStorage.delete(image.url);
+        }
         return this.productRepository.remove(product);
     }
-    async addImage(productId, url, position = 0) {
+    async addImage(productId, file) {
         const product = await this.findOne(productId);
+        const position = product.images.length;
+        const url = await this.imageStorage.upload(file);
         const image = this.imageRepository.create({ url, position, product });
         return this.imageRepository.save(image);
     }
@@ -93,6 +101,7 @@ let ProductsService = class ProductsService {
         });
         if (!image)
             throw new NotFoundException('Image introuvable');
+        await this.imageStorage.delete(image.url);
         return this.imageRepository.remove(image);
     }
     async decrementStock(productId, quantity) {
@@ -118,7 +127,8 @@ ProductsService = __decorate([
     __param(2, InjectRepository(ProductImage)),
     __metadata("design:paramtypes", [Repository,
         Repository,
-        Repository])
+        Repository,
+        ProductImageStorageService])
 ], ProductsService);
 export { ProductsService };
 //# sourceMappingURL=products.service.js.map
