@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
-import helmet from 'helmet';
+import { default as helmet } from 'helmet';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AuthService } from '../src/auth/auth.service.js';
