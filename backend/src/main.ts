@@ -2,14 +2,19 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
-import * as helmet from 'helmet';
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { RequestHandler } from 'express';
+import type { HelmetOptions } from 'helmet';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
 import { getCorsOptions } from './config/cors.config.js';
 import { setupSwagger } from './swagger.js';
+
+const helmet: (options?: Readonly<HelmetOptions>) => RequestHandler =
+  createRequire(import.meta.url)('helmet');
 
 const uploadDirectory = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -22,7 +27,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
   app.use(
-    helmet.default({
+    helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );

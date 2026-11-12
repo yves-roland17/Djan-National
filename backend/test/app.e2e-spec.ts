@@ -2,7 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
-import * as helmet from 'helmet';
+import { createRequire } from 'node:module';
+import type { RequestHandler } from 'express';
+import type { HelmetOptions } from 'helmet';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AuthService } from '../src/auth/auth.service.js';
@@ -11,6 +13,9 @@ import { AllExceptionsFilter } from '../src/common/filters/http-exception.filter
 import { OrdersService } from '../src/orders/orders.service.js';
 import { getCorsOptions } from '../src/config/cors.config.js';
 import { setupSwagger } from '../src/swagger.js';
+
+const helmet: (options?: Readonly<HelmetOptions>) => RequestHandler =
+  createRequire(import.meta.url)('helmet');
 
 describe('Application (e2e)', () => {
   let app: INestApplication<App>;
@@ -88,7 +93,7 @@ describe('Application (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.use(helmet.default());
+    app.use(helmet());
     app.useGlobalFilters(new AllExceptionsFilter());
     app.enableCors(getCorsOptions('test'));
     setupSwagger(app);
