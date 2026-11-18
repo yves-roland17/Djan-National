@@ -4,23 +4,20 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
-import { Admin } from './admin.entity.js';
 import { LoginDto } from './dto/login.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectRepository(Admin)
-    private readonly adminRepository: Repository<Admin>,
+    private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
   ) {}
 
   async login(dto: LoginDto) {
     const email = dto.email.trim().toLowerCase();
-    const admin = await this.adminRepository.findOne({ where: { email } });
+    const admin = await this.prisma.admin.findUnique({ where: { email } });
     if (!admin || !(await bcrypt.compare(dto.password, admin.password))) {
       throw new UnauthorizedException('Identifiants invalides');
     }
@@ -40,7 +37,7 @@ export class AuthService {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const existingAdmin = await this.adminRepository.findOne({
+    const existingAdmin = await this.prisma.admin.findUnique({
       where: { email: normalizedEmail },
     });
     if (existingAdmin) {
@@ -49,11 +46,12 @@ export class AuthService {
       );
     }
 
-    const admin = this.adminRepository.create({
-      email: normalizedEmail,
-      password: await bcrypt.hash(password, 10),
+    const savedAdmin = await this.prisma.admin.create({
+      data: {
+        email: normalizedEmail,
+        password: await bcrypt.hash(password, 10),
+      },
     });
-    const savedAdmin = await this.adminRepository.save(admin);
     return { id: savedAdmin.id, email: savedAdmin.email };
   }
 }

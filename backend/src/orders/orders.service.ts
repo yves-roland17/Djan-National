@@ -3,41 +3,35 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository, type FindOptionsWhere } from 'typeorm';
-import { Product } from '../products/product.entity.js';
 import { CustomersService } from '../customers/customers.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
-import { Order, OrderStatus } from './order.entity.js';
-import { OrderItem } from './order-item.entity.js';
 import { WhatsappService } from './whatsapp.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { OrderStatus } from '@prisma/client';
 
 @Injectable()
 export class OrdersService {
   constructor(
-    @InjectRepository(Order)
-    private readonly orderRepository: Repository<Order>,
+    private readonly prisma: PrismaService,
     private readonly customersService: CustomersService,
-    private readonly dataSource: DataSource,
     private readonly whatsappService: WhatsappService,
   ) {}
 
   async create(dto: CreateOrderDto) {
-    return this.dataSource.transaction(async (manager) => {
+    return this.prisma.$transaction(async (tx) => {
       const customer = await this.customersService.findOrCreate(
         dto.fullName,
         dto.phone,
         dto.address,
-        manager,
+        tx,
       );
 
       let totalCents = 0;
-      const orderItems: OrderItem[] = [];
+      const orderItems: Array<{ productId: string; quantity: number; unitPrice: number }> = [];
 
       for (const item of dto.items) {
-        const product = await manager.findOne(Product, {
+        const product = await tx.product.findUnique({
           where: { id: item.productId },
-          lock: { mode: 'pessimistic_write' },
         });
         if (!product) {
           throw new NotFoundException(`Produit ${item.productId} introuvable`);
@@ -48,84 +42,86 @@ export class OrdersService {
           );
         }
 
-        product.stock -= item.quantity;
-        await manager.save(product);
+        const stockUpdate = await tx.product.updateMany({
+          where: { id: product.id, stock: { gte: item.quantity } },
+          data: { stock: { decrement: item.quantity } },
+        });
+        if (stockUpdate.count === 0) {
+          throw new BadRequestException(
+            `Stock insuffisant pour "${product.name}"`,
+          );
+        }
 
         const unitPrice = Number(product.price);
-        const orderItem = manager.create(OrderItem, {
-          product,
+        const orderItem = {
+          productId: product.id,
           quantity: item.quantity,
           unitPrice,
-        });
+        };
         orderItems.push(orderItem);
         totalCents += Math.round(unitPrice * 100) * item.quantity;
       }
 
-      const order = manager.create(Order, {
-        customer,
-        items: orderItems,
+      const savedOrder = await tx.order.create({
+        data: {
+          customerId: customer.id,
+          items: { create: orderItems },
         total: totalCents / 100,
-        status: OrderStatus.PENDING,
+          status: OrderStatus.pending,
         deliveryDetails: dto.deliveryDetails?.trim() || null,
         comment: dto.comment?.trim() || null,
+        },
+        include: { customer: true, items: { include: { product: true } } },
       });
-
-      const savedOrder = await manager.save(order);
-      const fullOrder = await manager.findOne(Order, {
-        where: { id: savedOrder.id },
-        relations: { customer: true, items: { product: true } },
-      });
-      if (!fullOrder) throw new NotFoundException('Commande introuvable');
 
       return {
-        order: fullOrder,
-        whatsappLink: this.whatsappService.generateOrderLink(fullOrder),
+        order: savedOrder,
+        whatsappLink: this.whatsappService.generateOrderLink(savedOrder),
       };
     });
   }
 
   findAll(status?: OrderStatus) {
-    const where: FindOptionsWhere<Order> = status ? { status } : {};
-    return this.orderRepository.find({
-      where,
-      relations: { customer: true, items: { product: true } },
-      order: { createdAt: 'DESC' },
+    return this.prisma.order.findMany({
+      where: status ? { status } : undefined,
+      include: { customer: true, items: { include: { product: true } } },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
   async getDashboardStats() {
     const [totalOrders, pendingOrders] = await Promise.all([
-      this.orderRepository.count(),
-      this.orderRepository.count({ where: { status: OrderStatus.PENDING } }),
+      this.prisma.order.count(),
+      this.prisma.order.count({ where: { status: OrderStatus.pending } }),
     ]);
 
-    const result = await this.orderRepository
-      .createQueryBuilder('order')
-      .select('SUM(order.total)', 'revenue')
-      .where('order.status != :cancelled', {
-        cancelled: OrderStatus.CANCELLED,
-      })
-      .getRawOne<{ revenue: string | number | null }>();
+    const result = await this.prisma.order.aggregate({
+      where: { status: { not: OrderStatus.cancelled } },
+      _sum: { total: true },
+    });
 
     return {
       totalOrders,
       pendingOrders,
-      totalRevenue: Number(result?.revenue) || 0,
+      totalRevenue: Number(result._sum.total ?? 0),
     };
   }
 
   async findOne(id: string) {
-    const order = await this.orderRepository.findOne({
+    const order = await this.prisma.order.findUnique({
       where: { id },
-      relations: { customer: true, items: { product: true } },
+      include: { customer: true, items: { include: { product: true } } },
     });
     if (!order) throw new NotFoundException('Commande introuvable');
     return order;
   }
 
   async updateStatus(id: string, status: OrderStatus) {
-    const order = await this.findOne(id);
-    order.status = status;
-    return this.orderRepository.save(order);
+    await this.findOne(id);
+    return this.prisma.order.update({
+      where: { id },
+      data: { status },
+      include: { customer: true, items: { include: { product: true } } },
+    });
   }
 }

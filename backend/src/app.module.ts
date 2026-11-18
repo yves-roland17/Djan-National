@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule, type TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
@@ -12,6 +11,7 @@ import { CustomersModule } from './customers/customers.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { environmentValidationSchema } from './config/env.validation.js';
+import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
   imports: [
@@ -21,11 +21,7 @@ import { environmentValidationSchema } from './config/env.validation.js';
       validationSchema: environmentValidationSchema,
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }]),
-    TypeOrmModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) =>
-        configService.getOrThrow<TypeOrmModuleOptions>('database'),
-    }),
+    PrismaModule,
     AuthModule,
     CategoriesModule,
     CustomersModule,

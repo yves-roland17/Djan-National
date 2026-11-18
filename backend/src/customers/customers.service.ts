@@ -1,29 +1,26 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Customer } from './customer.entity.js';
-import { EntityManager, Repository } from 'typeorm';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class CustomersService {
   constructor(
-    @InjectRepository(Customer)
-    private readonly customerRepository: Repository<Customer>,
+    private readonly prisma: PrismaService,
   ) {}
 
   async findOrCreate(
     fullName: string,
     phone: string,
     address?: string,
-    manager?: EntityManager,
+    tx?: Prisma.TransactionClient,
   ) {
-    const repository = manager
-      ? manager.getRepository(Customer)
-      : this.customerRepository;
-    let customer = await repository.findOne({ where: { phone } });
+    const repository = tx ?? this.prisma;
+    let customer = await repository.customer.findUnique({ where: { phone } });
 
     if (!customer) {
-      customer = repository.create({ fullName, phone, address });
-      return repository.save(customer);
+      return repository.customer.create({
+        data: { fullName, phone, address },
+      });
     }
 
     const hasAddressChanged = address && address !== customer.address;
@@ -31,7 +28,10 @@ export class CustomersService {
     if (hasAddressChanged || hasNameChanged) {
       customer.fullName = fullName;
       if (address) customer.address = address;
-      customer = await repository.save(customer);
+      customer = await repository.customer.update({
+        where: { id: customer.id },
+        data: { fullName, address: address ?? customer.address },
+      });
     }
 
     return customer;

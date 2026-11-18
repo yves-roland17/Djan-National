@@ -1,9 +1,20 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { Order } from './order.entity.js';
+type WhatsappOrder = {
+  id: string;
+  total: { toNumber(): number } | number | string;
+  deliveryDetails: string | null;
+  comment: string | null;
+  customer: { fullName: string; phone: string; address: string | null };
+  items: Array<{
+    quantity: number;
+    unitPrice: { toNumber(): number } | number | string;
+    product: { name: string };
+  }>;
+};
 
 @Injectable()
 export class WhatsappService {
-  generateOrderLink(order: Order): string {
+  generateOrderLink(order: WhatsappOrder): string {
     const message = this.formatOrderMessage(order);
     const encodedMessage = encodeURIComponent(message);
     return `https://wa.me/${this.getBusinessPhone()}?text=${encodedMessage}`;
@@ -19,7 +30,7 @@ export class WhatsappService {
     return phone;
   }
 
-  private formatOrderMessage(order: Order): string {
+  private formatOrderMessage(order: WhatsappOrder): string {
     const lines = [
       `Nouvelle commande #${order.id.slice(0, 8).toUpperCase()}`,
       '',

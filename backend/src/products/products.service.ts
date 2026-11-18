@@ -3,68 +3,56 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import {
-  ILike,
-  MoreThanOrEqual,
-  Repository,
-  type FindOptionsWhere,
-} from 'typeorm';
-import { Category } from '../categories/category.entity.js';
-import { ProductImage } from './product-image.entity.js';
 import { ProductImageStorageService } from './product-image-storage.service.js';
-import { Product } from './product.entity.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class ProductsService {
   constructor(
-    @InjectRepository(Product)
-    private readonly productRepository: Repository<Product>,
-    @InjectRepository(Category)
-    private readonly categoryRepository: Repository<Category>,
-    @InjectRepository(ProductImage)
-    private readonly imageRepository: Repository<ProductImage>,
+    private readonly prisma: PrismaService,
     private readonly imageStorage: ProductImageStorageService,
   ) {}
 
   async create(dto: CreateProductDto) {
-    const category = await this.categoryRepository.findOne({
+    const category = await this.prisma.category.findUnique({
       where: { id: dto.categoryId },
     });
     if (!category) throw new BadRequestException('Catégorie invalide');
 
-    const product = this.productRepository.create({
-      name: dto.name,
-      description: dto.description,
-      price: dto.price,
-      stock: dto.stock,
-      isActive: dto.isActive,
-      category,
+    return this.prisma.product.create({
+      data: {
+        name: dto.name,
+        description: dto.description,
+        price: dto.price,
+        stock: dto.stock ?? 0,
+        isActive: dto.isActive ?? true,
+        categoryId: category.id,
+      },
+      include: { category: true, images: true },
     });
-    return this.productRepository.save(product);
   }
 
   findAll(query: QueryProductDto, onlyActive = false) {
-    const where: FindOptionsWhere<Product> = onlyActive
-      ? { isActive: true }
-      : {};
-    if (query.categoryId) where.category = { id: query.categoryId };
-    if (query.search) where.name = ILike(`%${query.search}%`);
-
-    return this.productRepository.find({
-      where,
-      relations: { category: true, images: true },
-      order: { createdAt: 'DESC' },
+    return this.prisma.product.findMany({
+      where: {
+        ...(onlyActive ? { isActive: true } : {}),
+        ...(query.categoryId ? { categoryId: query.categoryId } : {}),
+        ...(query.search
+          ? { name: { contains: query.search, mode: 'insensitive' } }
+          : {}),
+      },
+      include: { category: true, images: true },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
   async findOne(id: string) {
-    const product = await this.productRepository.findOne({
+    const product = await this.prisma.product.findUnique({
       where: { id },
-      relations: { category: true, images: true },
+      include: { category: true, images: true },
     });
     if (!product) throw new NotFoundException('Produit introuvable');
     return product;
@@ -74,14 +62,21 @@ export class ProductsService {
     const product = await this.findOne(id);
     const { categoryId, ...productData } = dto;
     if (categoryId) {
-      const category = await this.categoryRepository.findOne({
+      const category = await this.prisma.category.findUnique({
         where: { id: categoryId },
       });
       if (!category) throw new BadRequestException('Catégorie invalide');
-      product.category = category;
+      return this.prisma.product.update({
+        where: { id },
+        data: { ...productData, categoryId: category.id },
+        include: { category: true, images: true },
+      });
     }
-    Object.assign(product, productData);
-    return this.productRepository.save(product);
+    return this.prisma.product.update({
+      where: { id },
+      data: productData,
+      include: { category: true, images: true },
+    });
   }
 
   async remove(id: string) {
@@ -89,24 +84,25 @@ export class ProductsService {
     for (const image of product.images) {
       await this.imageStorage.delete(image.url);
     }
-    return this.productRepository.remove(product);
+    return this.prisma.product.delete({ where: { id } });
   }
 
   async addImage(productId: string, file: Express.Multer.File) {
     const product = await this.findOne(productId);
     const position = product.images.length;
     const url = await this.imageStorage.upload(file);
-    const image = this.imageRepository.create({ url, position, product });
-    return this.imageRepository.save(image);
+    return this.prisma.productImage.create({
+      data: { url, position, productId },
+    });
   }
 
   async removeImage(imageId: string) {
-    const image = await this.imageRepository.findOne({
+    const image = await this.prisma.productImage.findUnique({
       where: { id: imageId },
     });
     if (!image) throw new NotFoundException('Image introuvable');
     await this.imageStorage.delete(image.url);
-    return this.imageRepository.remove(image);
+    return this.prisma.productImage.delete({ where: { id: imageId } });
   }
 
   async decrementStock(productId: string, quantity: number) {
@@ -114,14 +110,13 @@ export class ProductsService {
       throw new BadRequestException('La quantité doit être un entier positif');
     }
 
-    const result = await this.productRepository.decrement(
-      { id: productId, stock: MoreThanOrEqual(quantity) },
-      'stock',
-      quantity,
-    );
+    const result = await this.prisma.product.updateMany({
+      where: { id: productId, stock: { gte: quantity } },
+      data: { stock: { decrement: quantity } },
+    });
 
-    if (result.affected === 0) {
-      const product = await this.productRepository.findOne({
+    if (result.count === 0) {
+      const product = await this.prisma.product.findUnique({
         where: { id: productId },
       });
       if (!product) throw new NotFoundException('Produit introuvable');

@@ -1,4 +1,3 @@
-import { Order } from './order.entity.js';
 import { WhatsappService } from './whatsapp.service.js';
 
 describe('WhatsappService', () => {
@@ -23,7 +22,7 @@ describe('WhatsappService', () => {
           unitPrice: '7500.00',
         },
       ],
-    } as Order;
+    };
 
     const link = service.generateOrderLink(order);
     const message = decodeURIComponent(link.split('?text=')[1]);
@@ -39,7 +38,14 @@ describe('WhatsappService', () => {
 
   it('rejects an invalid business phone before returning a link', () => {
     vi.stubEnv('WHATSAPP_BUSINESS_PHONE', 'invalid');
-    const order = { id: 'order-id', customer: {}, items: [] } as Order;
+    const order = {
+      id: 'order-id',
+      total: 0,
+      deliveryDetails: null,
+      comment: null,
+      customer: { fullName: '', phone: '', address: null },
+      items: [],
+    };
 
     expect(() => service.generateOrderLink(order)).toThrow(
       'WHATSAPP_BUSINESS_PHONE doit contenir 8 à 15 chiffres sans séparateur',

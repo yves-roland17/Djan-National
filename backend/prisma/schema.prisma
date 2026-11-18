@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  delivered
+  cancelled
+}
+
+model Admin {
+  id       String @id @default(uuid()) @db.Uuid
+  email    String @unique
+  password String
+
+  @@map("admins")
+}
+
+model Category {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  products  Product[]
+
+  @@map("categories")
+}
+
+model Customer {
+  id       String  @id @default(uuid()) @db.Uuid
+  fullName String
+  phone    String  @unique
+  address  String?
+  orders   Order[]
+
+  @@map("customers")
+}
+
+model Product {
+  id          String         @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  price       Decimal        @db.Decimal(10, 2)
+  stock       Int            @default(0)
+  isActive    Boolean        @default(true)
+  categoryId  String?        @db.Uuid
+  category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images      ProductImage[]
+  orderItems  OrderItem[]
+  createdAt   DateTime       @default(now())
+
+  @@map("products")
+}
+
+model ProductImage {
+  id        String  @id @default(uuid()) @db.Uuid
+  url       String
+  position  Int     @default(0)
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+model Order {
+  id              String      @id @default(uuid()) @db.Uuid
+  customerId      String      @db.Uuid
+  customer        Customer    @relation(fields: [customerId], references: [id])
+  items           OrderItem[]
+  total           Decimal     @db.Decimal(10, 2)
+  deliveryDetails String?
+  comment         String?
+  status          OrderStatus @default(pending)
+  createdAt       DateTime    @default(now())
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  orderId   String  @db.Uuid
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+
+  @@map("order_items")
+}
