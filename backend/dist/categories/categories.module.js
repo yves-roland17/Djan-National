@@ -5,16 +5,12 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthModule } from '../auth/auth.module.js';
 import { CategoriesController } from './categories.controller.js';
 import { CategoriesService } from './categories.service.js';
-import { Category } from './category.entity.js';
 let CategoriesModule = class CategoriesModule {
 };
 CategoriesModule = __decorate([
     Module({
-        imports: [TypeOrmModule.forFeature([Category]), AuthModule],
         controllers: [CategoriesController],
         providers: [CategoriesService],
         exports: [CategoriesService],

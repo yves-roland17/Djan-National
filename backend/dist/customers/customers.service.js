@@ -7,26 +7,20 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var __param = (this && this.__param) || function (paramIndex, decorator) {
-    return function (target, key) { decorator(target, key, paramIndex); }
-};
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Customer } from './customer.entity.js';
-import { Repository } from 'typeorm';
+import { PrismaService } from '../prisma/prisma.service.js';
 let CustomersService = class CustomersService {
-    customerRepository;
-    constructor(customerRepository) {
-        this.customerRepository = customerRepository;
+    prisma;
+    constructor(prisma) {
+        this.prisma = prisma;
     }
-    async findOrCreate(fullName, phone, address, manager) {
-        const repository = manager
-            ? manager.getRepository(Customer)
-            : this.customerRepository;
-        let customer = await repository.findOne({ where: { phone } });
+    async findOrCreate(fullName, phone, address, tx) {
+        const repository = tx ?? this.prisma;
+        let customer = await repository.customer.findUnique({ where: { phone } });
         if (!customer) {
-            customer = repository.create({ fullName, phone, address });
-            return repository.save(customer);
+            return repository.customer.create({
+                data: { fullName, phone, address },
+            });
         }
         const hasAddressChanged = address && address !== customer.address;
         const hasNameChanged = fullName !== customer.fullName;
@@ -34,15 +28,17 @@ let CustomersService = class CustomersService {
             customer.fullName = fullName;
             if (address)
                 customer.address = address;
-            customer = await repository.save(customer);
+            customer = await repository.customer.update({
+                where: { id: customer.id },
+                data: { fullName, address: address ?? customer.address },
+            });
         }
         return customer;
     }
 };
 CustomersService = __decorate([
     Injectable(),
-    __param(0, InjectRepository(Customer)),
-    __metadata("design:paramtypes", [Repository])
+    __metadata("design:paramtypes", [PrismaService])
 ], CustomersService);
 export { CustomersService };
 //# sourceMappingURL=customers.service.js.map

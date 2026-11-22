@@ -1,7 +1,12 @@
-import { Customer } from './customer.entity.js';
-import { EntityManager, Repository } from 'typeorm';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service.js';
 export declare class CustomersService {
-    private readonly customerRepository;
-    constructor(customerRepository: Repository<Customer>);
-    findOrCreate(fullName: string, phone: string, address?: string, manager?: EntityManager): Promise<Customer>;
+    private readonly prisma;
+    constructor(prisma: PrismaService);
+    findOrCreate(fullName: string, phone: string, address?: string, tx?: Prisma.TransactionClient): Promise<{
+        id: string;
+        phone: string;
+        fullName: string;
+        address: string | null;
+    }>;
 }

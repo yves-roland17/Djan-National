@@ -15,7 +15,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto.js';
-import { OrderStatus } from './order.entity.js';
+import { OrderStatus } from '@prisma/client';
 import { OrdersService } from './orders.service.js';
 let OrdersController = class OrdersController {
     ordersService;

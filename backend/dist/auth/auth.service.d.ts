@@ -1,11 +1,10 @@
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
-import { Admin } from './admin.entity.js';
 import { LoginDto } from './dto/login.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 export declare class AuthService {
-    private readonly adminRepository;
+    private readonly prisma;
     private readonly jwtService;
-    constructor(adminRepository: Repository<Admin>, jwtService: JwtService);
+    constructor(prisma: PrismaService, jwtService: JwtService);
     login(dto: LoginDto): Promise<{
         accessToken: string;
         admin: {

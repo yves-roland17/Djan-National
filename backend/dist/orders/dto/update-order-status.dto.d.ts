@@ -1,4 +1,4 @@
-import { OrderStatus } from '../order.entity.js';
+import { OrderStatus } from '@prisma/client';
 export declare class UpdateOrderStatusDto {
     status: OrderStatus;
 }

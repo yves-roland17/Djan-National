@@ -1,46 +1,24 @@
-interface DatabaseOptions {
-    type: 'postgres';
-    url?: string;
-    host?: string;
-    port?: number;
-    username?: string;
-    password?: string;
-    database?: string;
-    ssl?: {
-        rejectUnauthorized: boolean;
-    } | false;
-    entities: string[];
-    migrations: string[];
-    synchronize: boolean;
-    autoLoadEntities: boolean;
-}
-export declare const createDatabaseOptions: () => DatabaseOptions;
-export declare const createTypeOrmDataSourceOptions: () => {
-    synchronize: boolean;
-    entities: string[];
-    migrations: string[];
-    url: string;
-    ssl: {
-        rejectUnauthorized: false;
-    };
-    host?: undefined;
-    port?: undefined;
-    username?: undefined;
-    password?: undefined;
-    database?: undefined;
-    type: "postgres";
-} | {
-    synchronize: boolean;
-    entities: string[];
-    migrations: string[];
+export declare const createDatabaseOptions: () => {
+    url: string | undefined;
     host: string | undefined;
     port: number;
-    username: string | undefined;
-    password: string | undefined;
     database: string | undefined;
-    url?: undefined;
-    ssl?: undefined;
-    type: "postgres";
+    user: string | undefined;
+    password: string | undefined;
 };
-declare const _default: (() => DatabaseOptions) & import("@nestjs/config").ConfigFactoryKeyHost<DatabaseOptions>;
+declare const _default: (() => {
+    url: string | undefined;
+    host: string | undefined;
+    port: number;
+    database: string | undefined;
+    user: string | undefined;
+    password: string | undefined;
+}) & import("@nestjs/config").ConfigFactoryKeyHost<{
+    url: string | undefined;
+    host: string | undefined;
+    port: number;
+    database: string | undefined;
+    user: string | undefined;
+    password: string | undefined;
+}>;
 export default _default;

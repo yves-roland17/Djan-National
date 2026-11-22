@@ -4,9 +4,39 @@ import { UpdateCategoryDto } from './dto/update-category.dto.js';
 export declare class CategoriesController {
     private readonly categoriesService;
     constructor(categoriesService: CategoriesService);
-    create(dto: CreateCategoryDto): Promise<import("./category.entity.js").Category>;
-    findAll(active?: string): Promise<import("./category.entity.js").Category[]>;
-    findOne(id: string): Promise<import("./category.entity.js").Category>;
-    update(id: string, dto: UpdateCategoryDto): Promise<import("./category.entity.js").Category>;
-    remove(id: string): Promise<import("./category.entity.js").Category>;
+    create(dto: CreateCategoryDto): import("@prisma/client").Prisma.Prisma__CategoryClient<{
+        id: string;
+        name: string;
+        slug: string | null;
+        isActive: boolean;
+        createdAt: Date;
+    }, never, import("@prisma/client/runtime/client").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+    findAll(active?: string): import("@prisma/client").Prisma.PrismaPromise<{
+        id: string;
+        name: string;
+        slug: string | null;
+        isActive: boolean;
+        createdAt: Date;
+    }[]>;
+    findOne(id: string): Promise<{
+        id: string;
+        name: string;
+        slug: string | null;
+        isActive: boolean;
+        createdAt: Date;
+    }>;
+    update(id: string, dto: UpdateCategoryDto): Promise<{
+        id: string;
+        name: string;
+        slug: string | null;
+        isActive: boolean;
+        createdAt: Date;
+    }>;
+    remove(id: string): Promise<{
+        id: string;
+        name: string;
+        slug: string | null;
+        isActive: boolean;
+        createdAt: Date;
+    }>;
 }

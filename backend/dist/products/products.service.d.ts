@@ -1,23 +1,152 @@
-import { Repository } from 'typeorm';
-import { Category } from '../categories/category.entity.js';
-import { ProductImage } from './product-image.entity.js';
 import { ProductImageStorageService } from './product-image-storage.service.js';
-import { Product } from './product.entity.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 export declare class ProductsService {
-    private readonly productRepository;
-    private readonly categoryRepository;
-    private readonly imageRepository;
+    private readonly prisma;
     private readonly imageStorage;
-    constructor(productRepository: Repository<Product>, categoryRepository: Repository<Category>, imageRepository: Repository<ProductImage>, imageStorage: ProductImageStorageService);
-    create(dto: CreateProductDto): Promise<Product>;
-    findAll(query: QueryProductDto, onlyActive?: boolean): Promise<Product[]>;
-    findOne(id: string): Promise<Product>;
-    update(id: string, dto: UpdateProductDto): Promise<Product>;
-    remove(id: string): Promise<Product>;
-    addImage(productId: string, file: Express.Multer.File): Promise<ProductImage>;
-    removeImage(imageId: string): Promise<ProductImage>;
-    decrementStock(productId: string, quantity: number): Promise<Product>;
+    constructor(prisma: PrismaService, imageStorage: ProductImageStorageService);
+    create(dto: CreateProductDto): Promise<{
+        category: {
+            id: string;
+            name: string;
+            slug: string | null;
+            isActive: boolean;
+            createdAt: Date;
+        } | null;
+        images: {
+            id: string;
+            productId: string;
+            url: string;
+            position: number;
+        }[];
+    } & {
+        description: string | null;
+        id: string;
+        name: string;
+        isActive: boolean;
+        createdAt: Date;
+        price: import("@prisma/client-runtime-utils").Decimal;
+        stock: number;
+        categoryId: string | null;
+    }>;
+    findAll(query: QueryProductDto, onlyActive?: boolean): import("@prisma/client").Prisma.PrismaPromise<({
+        category: {
+            id: string;
+            name: string;
+            slug: string | null;
+            isActive: boolean;
+            createdAt: Date;
+        } | null;
+        images: {
+            id: string;
+            productId: string;
+            url: string;
+            position: number;
+        }[];
+    } & {
+        description: string | null;
+        id: string;
+        name: string;
+        isActive: boolean;
+        createdAt: Date;
+        price: import("@prisma/client-runtime-utils").Decimal;
+        stock: number;
+        categoryId: string | null;
+    })[]>;
+    findOne(id: string): Promise<{
+        category: {
+            id: string;
+            name: string;
+            slug: string | null;
+            isActive: boolean;
+            createdAt: Date;
+        } | null;
+        images: {
+            id: string;
+            productId: string;
+            url: string;
+            position: number;
+        }[];
+    } & {
+        description: string | null;
+        id: string;
+        name: string;
+        isActive: boolean;
+        createdAt: Date;
+        price: import("@prisma/client-runtime-utils").Decimal;
+        stock: number;
+        categoryId: string | null;
+    }>;
+    update(id: string, dto: UpdateProductDto): Promise<{
+        category: {
+            id: string;
+            name: string;
+            slug: string | null;
+            isActive: boolean;
+            createdAt: Date;
+        } | null;
+        images: {
+            id: string;
+            productId: string;
+            url: string;
+            position: number;
+        }[];
+    } & {
+        description: string | null;
+        id: string;
+        name: string;
+        isActive: boolean;
+        createdAt: Date;
+        price: import("@prisma/client-runtime-utils").Decimal;
+        stock: number;
+        categoryId: string | null;
+    }>;
+    remove(id: string): Promise<{
+        description: string | null;
+        id: string;
+        name: string;
+        isActive: boolean;
+        createdAt: Date;
+        price: import("@prisma/client-runtime-utils").Decimal;
+        stock: number;
+        categoryId: string | null;
+    }>;
+    addImage(productId: string, file: Express.Multer.File): Promise<{
+        id: string;
+        productId: string;
+        url: string;
+        position: number;
+    }>;
+    removeImage(imageId: string): Promise<{
+        id: string;
+        productId: string;
+        url: string;
+        position: number;
+    }>;
+    decrementStock(productId: string, quantity: number): Promise<{
+        category: {
+            id: string;
+            name: string;
+            slug: string | null;
+            isActive: boolean;
+            createdAt: Date;
+        } | null;
+        images: {
+            id: string;
+            productId: string;
+            url: string;
+            position: number;
+        }[];
+    } & {
+        description: string | null;
+        id: string;
+        name: string;
+        isActive: boolean;
+        createdAt: Date;
+        price: import("@prisma/client-runtime-utils").Decimal;
+        stock: number;
+        categoryId: string | null;
+    }>;
 }

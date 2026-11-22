@@ -5,14 +5,11 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Customer } from './customer.entity.js';
 import { CustomersService } from './customers.service.js';
 let CustomersModule = class CustomersModule {
 };
 CustomersModule = __decorate([
     Module({
-        imports: [TypeOrmModule.forFeature([Customer])],
         providers: [CustomersService],
         exports: [CustomersService],
     })

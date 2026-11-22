@@ -7,48 +7,40 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var __param = (this && this.__param) || function (paramIndex, decorator) {
-    return function (target, key) { decorator(target, key, paramIndex); }
-};
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Category } from './category.entity.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 let CategoriesService = class CategoriesService {
-    categoryRepository;
-    constructor(categoryRepository) {
-        this.categoryRepository = categoryRepository;
+    prisma;
+    constructor(prisma) {
+        this.prisma = prisma;
     }
     create(dto) {
-        const category = this.categoryRepository.create(dto);
-        return this.categoryRepository.save(category);
+        return this.prisma.category.create({ data: dto });
     }
     findAll(onlyActive = false) {
-        return this.categoryRepository.find({
-            where: onlyActive ? { isActive: true } : {},
-            order: { name: 'ASC' },
+        return this.prisma.category.findMany({
+            where: onlyActive ? { isActive: true } : undefined,
+            orderBy: { name: 'asc' },
         });
     }
     async findOne(id) {
-        const category = await this.categoryRepository.findOne({ where: { id } });
+        const category = await this.prisma.category.findUnique({ where: { id } });
         if (!category)
             throw new NotFoundException('Catégorie introuvable');
         return category;
     }
     async update(id, dto) {
-        const category = await this.findOne(id);
-        Object.assign(category, dto);
-        return this.categoryRepository.save(category);
+        await this.findOne(id);
+        return this.prisma.category.update({ where: { id }, data: dto });
     }
     async remove(id) {
-        const category = await this.findOne(id);
-        return this.categoryRepository.remove(category);
+        await this.findOne(id);
+        return this.prisma.category.delete({ where: { id } });
     }
 };
 CategoriesService = __decorate([
     Injectable(),
-    __param(0, InjectRepository(Category)),
-    __metadata("design:paramtypes", [Repository])
+    __metadata("design:paramtypes", [PrismaService])
 ], CategoriesService);
 export { CategoriesService };
 //# sourceMappingURL=categories.service.js.map

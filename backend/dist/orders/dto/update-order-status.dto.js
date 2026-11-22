@@ -9,12 +9,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { OrderStatus } from '../order.entity.js';
+import { OrderStatus } from '@prisma/client';
 export class UpdateOrderStatusDto {
     status;
 }
 __decorate([
-    ApiProperty({ enum: OrderStatus, example: OrderStatus.CONFIRMED }),
+    ApiProperty({ enum: OrderStatus, example: OrderStatus.confirmed }),
     IsEnum(OrderStatus),
     __metadata("design:type", String)
 ], UpdateOrderStatusDto.prototype, "status", void 0);

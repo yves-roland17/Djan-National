@@ -1,14 +1,15 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
-import helmet from 'helmet';
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter.js';
 import { getCorsOptions } from './config/cors.config.js';
 import { setupSwagger } from './swagger.js';
+const helmet = createRequire(import.meta.url)('helmet');
 const uploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
 async function bootstrap() {
     mkdirSync(join(uploadDirectory, 'products'), { recursive: true });

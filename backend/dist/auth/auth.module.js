@@ -8,8 +8,6 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Admin } from './admin.entity.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { JwtStrategy } from './jwt.strategy.js';
@@ -18,7 +16,6 @@ let AuthModule = class AuthModule {
 AuthModule = __decorate([
     Module({
         imports: [
-            TypeOrmModule.forFeature([Admin]),
             ConfigModule,
             PassportModule.register({ defaultStrategy: 'jwt' }),
             JwtModule.registerAsync({

@@ -7,25 +7,20 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var __param = (this && this.__param) || function (paramIndex, decorator) {
-    return function (target, key) { decorator(target, key, paramIndex); }
-};
 import * as bcrypt from 'bcrypt';
 import { ConflictException, Injectable, UnauthorizedException, } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
-import { Admin } from './admin.entity.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 let AuthService = class AuthService {
-    adminRepository;
+    prisma;
     jwtService;
-    constructor(adminRepository, jwtService) {
-        this.adminRepository = adminRepository;
+    constructor(prisma, jwtService) {
+        this.prisma = prisma;
         this.jwtService = jwtService;
     }
     async login(dto) {
         const email = dto.email.trim().toLowerCase();
-        const admin = await this.adminRepository.findOne({ where: { email } });
+        const admin = await this.prisma.admin.findUnique({ where: { email } });
         if (!admin || !(await bcrypt.compare(dto.password, admin.password))) {
             throw new UnauthorizedException('Identifiants invalides');
         }
@@ -40,24 +35,24 @@ let AuthService = class AuthService {
             throw new ConflictException('Le mot de passe administrateur doit contenir au moins 12 caractères');
         }
         const normalizedEmail = email.trim().toLowerCase();
-        const existingAdmin = await this.adminRepository.findOne({
+        const existingAdmin = await this.prisma.admin.findUnique({
             where: { email: normalizedEmail },
         });
         if (existingAdmin) {
             throw new ConflictException('Un administrateur existe déjà pour cet e-mail');
         }
-        const admin = this.adminRepository.create({
-            email: normalizedEmail,
-            password: await bcrypt.hash(password, 10),
+        const savedAdmin = await this.prisma.admin.create({
+            data: {
+                email: normalizedEmail,
+                password: await bcrypt.hash(password, 10),
+            },
         });
-        const savedAdmin = await this.adminRepository.save(admin);
         return { id: savedAdmin.id, email: savedAdmin.email };
     }
 };
 AuthService = __decorate([
     Injectable(),
-    __param(0, InjectRepository(Admin)),
-    __metadata("design:paramtypes", [Repository,
+    __metadata("design:paramtypes", [PrismaService,
         JwtService])
 ], AuthService);
 export { AuthService };

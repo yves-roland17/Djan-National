@@ -34,6 +34,8 @@ describe('environmentValidationSchema', () => {
       NODE_ENV: 'production',
       DATABASE_URL:
         'postgresql://user:password@host.example/db?sslmode=require',
+      DATABASE_URL_UNPOOLED:
+        'postgresql://user:password@direct.example/db?sslmode=require',
       JWT_SECRET: validEnvironment.JWT_SECRET,
       WHATSAPP_BUSINESS_PHONE: validEnvironment.WHATSAPP_BUSINESS_PHONE,
       CORS_ORIGINS: 'https://shop.example.com',
