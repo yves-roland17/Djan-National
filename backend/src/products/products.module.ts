@@ -5,6 +5,7 @@ import { ProductsService } from './products.service.js';
 import { ProductImageStorageService } from './product-image-storage.service.js';
 
 @Module({
+  imports: [AuthModule],
   controllers: [ProductsController],
   providers: [ProductsService, ProductImageStorageService],
   exports: [ProductsService],
