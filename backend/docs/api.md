@@ -8,7 +8,7 @@ En développement, l'API est disponible par défaut sur `http://localhost:3000`.
 - Racine de test : `GET /` retourne la chaîne `Hello World!`
 - Les images produit sont stockées dans MinIO et servies depuis l'URL publique configurée.
 
-Pour un déploiement Vercel, définir `backend` comme répertoire racine du projet. L'application y expose son handler Express depuis `src/index.ts`. Configurer au minimum `DATABASE_URL`, `JWT_SECRET`, `WHATSAPP_BUSINESS_PHONE` et `CORS_ORIGINS` dans les variables d'environnement Vercel. `DATABASE_URL_UNPOOLED` est utilisée pour les migrations, pas par les requêtes de l'API.
+Pour un déploiement Vercel, définir `backend` comme répertoire racine du projet; l'entrée NestJS est `src/main.ts`. Configurer au minimum `DATABASE_URL`, `JWT_SECRET`, `WHATSAPP_BUSINESS_PHONE` et `CORS_ORIGINS` dans les variables d'environnement Vercel. `DATABASE_URL_UNPOOLED` est utilisée pour les migrations, pas par les requêtes de l'API.
 
 Les réponses sont au format JSON, sauf l'envoi d'une image. Les listes ne sont pas paginées. Les routes de lecture du catalogue sont publiques; les routes de gestion nécessitent un jeton administrateur.
 
