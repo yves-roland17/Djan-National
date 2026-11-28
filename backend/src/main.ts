@@ -23,7 +23,11 @@ const uploadDirectory = join(
 );
 
 async function bootstrap() {
-  mkdirSync(join(uploadDirectory, 'products'), { recursive: true });
+  const isVercel = process.env.VERCEL === '1';
+  if (!isVercel) {
+    mkdirSync(join(uploadDirectory, 'products'), { recursive: true });
+  }
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
   app.use(
@@ -39,7 +43,9 @@ async function bootstrap() {
       config.get<string>('CORS_ORIGINS'),
     ),
   );
-  app.useStaticAssets(uploadDirectory, { prefix: '/uploads/' });
+  if (!isVercel) {
+    app.useStaticAssets(uploadDirectory, { prefix: '/uploads/' });
+  }
   setupSwagger(app);
   await app.listen(config.get<number>('PORT', 3000));
 }
