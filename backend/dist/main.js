@@ -12,7 +12,10 @@ import { setupSwagger } from './swagger.js';
 const helmet = createRequire(import.meta.url)('helmet');
 const uploadDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');
 async function bootstrap() {
-    mkdirSync(join(uploadDirectory, 'products'), { recursive: true });
+    const isVercel = process.env.VERCEL === '1';
+    if (!isVercel) {
+        mkdirSync(join(uploadDirectory, 'products'), { recursive: true });
+    }
     const app = await NestFactory.create(AppModule);
     const config = app.get(ConfigService);
     app.use(helmet({
@@ -21,7 +24,9 @@ async function bootstrap() {
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     app.useGlobalFilters(new AllExceptionsFilter());
     app.enableCors(getCorsOptions(config.get('NODE_ENV'), config.get('CORS_ORIGINS')));
-    app.useStaticAssets(uploadDirectory, { prefix: '/uploads/' });
+    if (!isVercel) {
+        app.useStaticAssets(uploadDirectory, { prefix: '/uploads/' });
+    }
     setupSwagger(app);
     await app.listen(config.get('PORT', 3000));
 }

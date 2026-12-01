@@ -12,7 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { RateLimit } from '../common/guards/rate-limit.guard.js';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 let AuthController = class AuthController {
@@ -26,7 +26,7 @@ let AuthController = class AuthController {
 };
 __decorate([
     Post('login'),
-    Throttle({ default: { limit: 5, ttl: 60_000 } }),
+    RateLimit({ limit: 5, ttl: 60_000 }),
     __param(0, Body()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [LoginDto]),

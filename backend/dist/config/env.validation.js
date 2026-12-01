@@ -15,6 +15,9 @@ export const environmentValidationSchema = Joi.object({
         .uri({ scheme: ['postgres', 'postgresql'] })
         .allow('')
         .optional(),
+    DATABASE_URL_UNPOOLED: Joi.string()
+        .uri({ scheme: ['postgres', 'postgresql'] })
+        .optional(),
     DATABASE_HOST: databaseCredential,
     DATABASE_PORT: Joi.number().port().default(5432),
     DATABASE_USER: databaseCredential,
