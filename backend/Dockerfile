@@ -21,4 +21,4 @@ COPY --from=builder --chown=node:node /app/prisma.config.ts ./
 RUN mkdir -p /app/uploads/products && chown -R node:node /app/uploads
 USER node
 EXPOSE 3000
-CMD ["npm", "run", "start:prod"]
+CMD ["node", "dist/main.js"]
