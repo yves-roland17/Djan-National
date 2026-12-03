@@ -4,7 +4,7 @@ RUN apk add --no-cache python3 make g++
 COPY package*.json ./
 COPY prisma ./prisma
 COPY prisma.config.ts ./
-ARG DATABASE_URL="postgresql://neondb_owner:npg_2G3wlSYLEXaf@ep-silent-field-bbyz74x5-pooler.c-15.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+ARG DATABASE_URL="postgresql://user:pass@localhost:5432/db"
 RUN npm ci
 COPY . .
 RUN npm run build
