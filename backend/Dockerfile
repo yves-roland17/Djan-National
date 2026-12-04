@@ -1,4 +1,5 @@
 FROM node:24-alpine AS builder
+RUN echo "DOCKERFILE_PROBE=develop-251195ad"
 WORKDIR /app
 RUN apk add --no-cache python3 make g++
 COPY package*.json ./
