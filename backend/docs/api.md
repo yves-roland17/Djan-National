@@ -8,7 +8,7 @@ En développement, l'API est disponible par défaut sur `http://localhost:3000`.
 - Racine de test : `GET /` retourne la chaîne `Hello World!`
 - Les images produit sont stockées dans MinIO et servies depuis l'URL publique configurée.
 
-Pour un déploiement Vercel, définir `backend` comme répertoire racine du projet; l'entrée NestJS est `src/main.ts`. Configurer au minimum `DATABASE_URL`, `JWT_SECRET`, `WHATSAPP_BUSINESS_PHONE` et `CORS_ORIGINS` dans les variables d'environnement Vercel. `DATABASE_URL_UNPOOLED` est utilisée pour les migrations, pas par les requêtes de l'API.
+Pour un déploiement Vercel, définir `backend` comme répertoire racine du projet; l'entrée Express est `api/index.ts`. Configurer au minimum `DATABASE_URL`, `JWT_SECRET`, `WHATSAPP_BUSINESS_PHONE` et `CORS_ORIGINS` dans les variables d'environnement Vercel. `DATABASE_URL_UNPOOLED` est utilisée pour les migrations, pas par les requêtes de l'API.
 
 Les réponses sont au format JSON, sauf l'envoi d'une image. Les listes ne sont pas paginées. Les routes de lecture du catalogue sont publiques; les routes de gestion nécessitent un jeton administrateur.
 
@@ -188,6 +188,6 @@ Routes d'administration :
 
 ## Erreurs et validation
 
-Les erreurs sont renvoyées en JSON avec `statusCode`, `message` et `timestamp`. Selon l'erreur, `message` peut être un texte ou le détail de validation NestJS. Les principaux statuts rencontrés sont `400` (données invalides, stock insuffisant ou image invalide), `401` (identifiants ou jeton invalides), `404` (ressource absente) et `500` (erreur serveur).
+Les erreurs sont renvoyées en JSON avec `statusCode`, `message` et `timestamp`. Les principaux statuts rencontrés sont `400` (données invalides, stock insuffisant ou image invalide), `401` (identifiants ou jeton invalides), `404` (ressource absente) et `500` (erreur serveur).
 
 La validation globale supprime les propriétés non déclarées dans les DTO et convertit les valeurs compatibles. Une réponse `401` sur une route admin signifie généralement que le jeton manque ou a expiré : se reconnecter puis renvoyer le nouveau jeton.

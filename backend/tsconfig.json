@@ -18,6 +18,8 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "types": ["vitest/globals", "node"]
-  }
+    "types": ["node"]
+  },
+  "include": ["src/app.ts", "src/auth.ts", "src/config.ts", "src/errors.ts", "src/prisma.ts", "src/storage.ts", "src/server.ts", "src/admin.ts", "api/index.ts"],
+  "exclude": ["node_modules", "dist", "test"]
 }
