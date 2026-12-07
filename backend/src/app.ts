@@ -287,6 +287,14 @@ app.delete(
       }),
       'Produit introuvable',
     );
+    const orderItemCount = await prisma.orderItem.count({
+      where: { productId: id },
+    });
+    if (orderItemCount > 0)
+      throw new HttpError(
+        409,
+        'Ce produit figure dans des commandes. Désactivez-le au lieu de le supprimer pour conserver l’historique.',
+      );
     for (const image of product.images) await deleteImage(image.url);
     response.json(await prisma.product.delete({ where: { id } }));
   }),
