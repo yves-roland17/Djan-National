@@ -511,6 +511,19 @@ app.patch(
     );
   }),
 );
+app.delete(
+  '/orders/:id',
+  authenticate,
+  asyncHandler(async (request, response) => {
+    const id = uuid(request.params.id);
+    resource(
+      await prisma.order.findUnique({ where: { id } }),
+      'Commande introuvable',
+    );
+    await prisma.order.delete({ where: { id } });
+    response.status(204).send();
+  }),
+);
 
 app.use(errorHandler);
 export default app;

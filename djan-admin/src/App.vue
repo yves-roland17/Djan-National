@@ -103,12 +103,13 @@
         <select v-model="ost" class="inp w-auto"><option value="">Tous statuts</option><option v-for="s in statuses">{{s}}</option></select>
       </div>
       <div class="glass rounded-2xl overflow-x-auto"><table class="w-full text-sm">
-        <thead><tr><th>Réf.</th><th>Client</th><th>Livraison</th><th>Total</th><th>Date</th><th>Statut</th></tr></thead>
+        <thead><tr><th>Réf.</th><th>Client</th><th>Livraison</th><th>Total</th><th>Date</th><th>Statut</th><th></th></tr></thead>
         <tbody>
           <tr v-for="o in filteredOrders" :key="o.id" class="cursor-pointer hover:bg-white/40" @click="openOrder(o)">
             <td class="font-medium">{{o.ref}}</td><td>{{o.name}}<br><span class="text-xs text-gray-500">{{o.phone}}</span></td><td>{{o.place}}</td><td>{{fmt(o.total)}}</td><td>{{o.date}}</td>
-            <td><span :class="badge(o.status)" class="px-2 py-0.5 rounded-full text-xs">{{o.status}}</span></td></tr>
-          <tr v-if="!filteredOrders.length"><td colspan="6" class="text-center text-gray-500 py-6">Aucune commande</td></tr>
+            <td><span :class="badge(o.status)" class="px-2 py-0.5 rounded-full text-xs">{{o.status}}</span></td>
+            <td class="text-right"><button class="btn2 text-red-600" @click.stop="delOrder(o)">Supprimer</button></td></tr>
+          <tr v-if="!filteredOrders.length"><td colspan="7" class="text-center text-gray-500 py-6">Aucune commande</td></tr>
         </tbody></table></div>
     </section>
   </main>
@@ -174,7 +175,10 @@
       </tbody></table>
       <label class="text-xs text-gray-600">Statut</label>
       <select class="inp mb-3" :value="cur.status" @change="setStatus(cur,$event.target.value)"><option v-for="s in statuses">{{s}}</option></select>
-      <a :href="'https://wa.me/'+cur.phone.replace(/\D/g,'')" target="_blank" rel="noopener" class="btn2 inline-block">Contacter sur WhatsApp</a>
+      <div class="flex flex-wrap gap-2">
+        <a :href="'https://wa.me/'+cur.phone.replace(/\D/g,'')" target="_blank" rel="noopener" class="btn2 inline-block">Contacter sur WhatsApp</a>
+        <button class="btn2 text-red-600" @click="delOrder(cur)">Supprimer</button>
+      </div>
     </template>
   </div>
 </div>
@@ -363,10 +367,20 @@ export default {
     try{await api(R.orders+'/'+o.id+'/status','PATCH',{status:ST_UI2API[s]});o.status=s;toast('Statut : '+s);dash.value=await api(R.dashboard)}
     catch(e){toast(e.message)}
   };
+  const delOrder=async o=>{
+    if(!confirm('Supprimer la commande '+o.ref+' ? Cette action est irréversible.'))return;
+    try{
+      await api(R.orders+'/'+o.id,'DELETE');
+      orders.value=orders.value.filter(x=>x.id!==o.id);
+      modal.value=null;
+      dash.value=await api(R.dashboard);
+      toast('Commande supprimée');
+    }catch(e){toast(e.message)}
+  };
 
   if (token.value) loadAll();
 
-  return{auth,login,doLogin,logout,page,nav,go,statuses,cats,products,orders,q,fcat,oq,ost,modal,form,cur,err,msg,saving,fmt,catName,toast,badge,filteredProducts,filteredOrders,newCount,lowStock,stats,editProduct,editCat,pickFiles,delImage,save,toggleProduct,toggleCat,delProduct,delCat,setStock,adj,openOrder,setStatus};
+  return{auth,login,doLogin,logout,page,nav,go,statuses,cats,products,orders,q,fcat,oq,ost,modal,form,cur,err,msg,saving,fmt,catName,toast,badge,filteredProducts,filteredOrders,newCount,lowStock,stats,editProduct,editCat,pickFiles,delImage,save,toggleProduct,toggleCat,delProduct,delCat,setStock,adj,openOrder,setStatus,delOrder};
   }
 }
 </script>
