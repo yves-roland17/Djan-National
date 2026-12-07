@@ -36,6 +36,7 @@ export function buildOrderMessage(o: MessageInput): string {
   lines.push('---------------------------', '*PRODUITS*')
   for (const i of o.items) {
     lines.push(`- ${i.quantity} x ${i.name} (${money(i.unitPrice)}) = ${money(i.unitPrice * i.quantity)}`)
+    if (i.image) lines.push(`  Image : ${i.image}`)
   }
   lines.push(
     '---------------------------',
