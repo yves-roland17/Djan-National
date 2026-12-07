@@ -344,16 +344,27 @@ function whatsapp(order: any) {
     lines.push(`Précisions : ${order.deliveryDetails}`);
   if (order.comment) lines.push(`Commentaire : ${order.comment}`);
   lines.push('', 'Détail :');
-  for (const item of order.items)
+  for (const item of order.items) {
     lines.push(
       `- ${item.product.name} x${item.quantity} — ${(Number(item.unitPrice) * item.quantity).toLocaleString('fr-FR')} FCFA`,
     );
+    const image = item.product.images?.[0]?.url;
+    if (image) lines.push(`  Image : ${image}`);
+  }
   lines.push('', `Total : ${Number(order.total).toLocaleString('fr-FR')} FCFA`);
   return `https://wa.me/${config.whatsappPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 const orderInclude = {
   customer: true,
-  items: { include: { product: true } },
+  items: {
+    include: {
+      product: {
+        include: {
+          images: { orderBy: { position: 'asc' }, take: 1 },
+        },
+      },
+    },
+  },
 } as const;
 app.post(
   '/orders',
