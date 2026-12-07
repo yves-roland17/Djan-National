@@ -16,13 +16,14 @@ const extensions: Record<string, string> = {
 let client: S3Client | undefined;
 
 function settings() {
-  const { endpoint, publicUrl, bucket, accessKey, secretKey } = config.minio;
+  const { endpoint, publicUrl, publicPathStyle, bucket, accessKey, secretKey } =
+    config.minio;
   if (!endpoint || !publicUrl || !bucket || !accessKey || !secretKey)
     throw new HttpError(
       503,
       'Le stockage MinIO des images n’est pas configuré',
     );
-  return { endpoint, publicUrl, bucket, accessKey, secretKey };
+  return { endpoint, publicUrl, publicPathStyle, bucket, accessKey, secretKey };
 }
 
 export async function uploadImage(file: Express.Multer.File) {
@@ -53,14 +54,19 @@ export async function uploadImage(file: Express.Multer.File) {
       CacheControl: 'public, max-age=31536000, immutable',
     }),
   );
-  return `${value.publicUrl}/${value.bucket}/${key}`;
+  return value.publicPathStyle
+    ? `${value.publicUrl}/${value.bucket}/${key}`
+    : `${value.publicUrl}/${key}`;
 }
 
 export async function deleteImage(objectUrl: string) {
   const value = settings();
   const url = new URL(objectUrl);
   const publicUrl = new URL(value.publicUrl);
-  const prefix = `${publicUrl.pathname.replace(/\/+$/, '')}/${value.bucket}/`;
+  const basePath = publicUrl.pathname.replace(/\/+$/, '');
+  const prefix = value.publicPathStyle
+    ? `${basePath}/${value.bucket}/`
+    : `${basePath}/`;
   if (url.origin !== publicUrl.origin || !url.pathname.startsWith(prefix))
     return;
   const key = decodeURIComponent(url.pathname.slice(prefix.length));

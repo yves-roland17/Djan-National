@@ -19,6 +19,7 @@ export const config = {
   minio: {
     endpoint: process.env.MINIO_ENDPOINT,
     publicUrl: process.env.MINIO_PUBLIC_URL?.replace(/\/+$/, ''),
+    publicPathStyle: process.env.MINIO_PUBLIC_PATH_STYLE !== 'false',
     bucket: process.env.MINIO_BUCKET,
     accessKey: process.env.MINIO_ACCESS_KEY,
     secretKey: process.env.MINIO_SECRET_KEY,

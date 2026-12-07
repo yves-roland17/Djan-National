@@ -124,6 +124,8 @@ Configurer `MINIO_ENDPOINT` (adresse utilisée par le backend), `MINIO_PUBLIC_UR
 
 Pour démarrer le stack local, depuis `backend`, renseigner les variables MinIO dans `.env` (ou utiliser les valeurs réservées au développement de Compose), puis lancer `docker compose up -d`. MinIO est disponible sur `http://localhost:9000` et sa console sur `http://localhost:9001`. Si le backend est lancé directement avec `npm run start:dev`, utiliser `MINIO_ENDPOINT=http://localhost:9000` et démarrer MinIO ainsi que le service `minio-init` avec Compose. En production, `MINIO_PUBLIC_URL` doit être l'URL HTTPS publique du bucket ou du proxy/CDN placé devant lui.
 
+Cloudflare R2 peut remplacer MinIO en production. Utiliser l'endpoint S3 du compte R2 dans `MINIO_ENDPOINT`, l'URL publique du bucket dans `MINIO_PUBLIC_URL`, et définir `MINIO_PUBLIC_PATH_STYLE=false`. Le bucket doit être configuré en lecture publique ou relié à un domaine personnalisé ; les clés R2 restent privées et sont à renseigner uniquement dans les variables d'environnement du backend.
+
 ## Commandes
 
 La création est publique. Exemple (`POST /orders`) :
