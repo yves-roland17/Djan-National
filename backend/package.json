@@ -22,7 +22,7 @@
     "prisma:migrate:deploy": "prisma7 migrate deploy",
     "prisma:studio": "prisma7 studio",
     "postinstall": "prisma7 generate",
-    "admin:create": "node --enable-source-maps dist/src/admin.js",
+    "admin:create": "tsx src/admin.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
