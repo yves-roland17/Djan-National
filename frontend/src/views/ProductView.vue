@@ -45,6 +45,10 @@ const outOfStock = computed(() => (product.value?.stock ?? 0) <= 0)
 
 function addToCart() {
   if (!product.value) return
+  if (!selectedSize.value || !selectedColor.value) {
+    push('Veuillez choisir une taille et une couleur avant d’ajouter le produit au panier.', 'error')
+    return
+  }
   const result = cart.add(product.value, quantity.value, {
     size: selectedSize.value || null,
     color: selectedColor.value || null,

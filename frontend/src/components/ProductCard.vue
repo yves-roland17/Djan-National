@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { Plus } from 'lucide-vue-next'
 import PriceTag from '@/components/PriceTag.vue'
 import type { Product } from '@/types'
-import { useCartStore } from '@/stores/cart'
 import { useCatalogStore } from '@/stores/catalog'
 import { useToast } from '@/composables/useToast'
 import { hasPromo, PLACEHOLDER_IMAGE, primaryImage } from '@/utils/product'
 
 const props = defineProps<{ product: Product }>()
-const cart = useCartStore()
+const router = useRouter()
 const catalog = useCatalogStore()
 const { push } = useToast()
 
 function add() {
-  const result = cart.add(props.product)
-  if (result === 'unavailable') push('Ce produit est épuisé.', 'error')
-  else if (result === 'capped') push('Quantité limitée au stock disponible.', 'info')
-  else push('Produit ajouté au panier.')
+  if (props.product.stock <= 0) {
+    push('Ce produit est épuisé.', 'error')
+    return
+  }
+  router.push({ name: 'product', params: { id: String(props.product.id) } })
 }
 </script>
 

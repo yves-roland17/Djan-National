@@ -394,10 +394,10 @@ app.post(
       number(item.quantity, 'quantity', true);
       if (item.quantity < 1)
         throw new HttpError(400, 'La quantité doit être positive');
-      if (item.size !== undefined && item.size !== null && !availableSizes.has(item.size))
-        throw new HttpError(400, 'Taille invalide');
-      if (item.color !== undefined && item.color !== null && !availableColors.has(item.color))
-        throw new HttpError(400, 'Couleur invalide');
+      if (!availableSizes.has(item.size))
+        throw new HttpError(400, 'La taille est obligatoire et doit être valide');
+      if (!availableColors.has(item.color))
+        throw new HttpError(400, 'La couleur est obligatoire et doit être valide');
     }
     for (const name of ['address', 'deliveryDetails', 'comment'])
       if (body[name] !== undefined && typeof body[name] !== 'string')
