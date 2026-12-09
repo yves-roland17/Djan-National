@@ -22,6 +22,10 @@ const loading = ref(!product.value)
 const failure = ref<'notfound' | 'network' | null>(null)
 const quantity = ref(1)
 const selected = ref(0)
+const selectedSize = ref('')
+const selectedColor = ref('')
+const sizes = ['M', 'L', 'XL', 'XXL', 'XXXL']
+const colors = ['Blanc', 'Noir', 'Rose', 'Gris', 'Rouge']
 
 onMounted(async () => {
   try {
@@ -41,7 +45,10 @@ const outOfStock = computed(() => (product.value?.stock ?? 0) <= 0)
 
 function addToCart() {
   if (!product.value) return
-  const result = cart.add(product.value, quantity.value)
+  const result = cart.add(product.value, quantity.value, {
+    size: selectedSize.value || null,
+    color: selectedColor.value || null,
+  })
   if (result === 'unavailable') return push('Ce produit est épuisé.', 'error')
   if (result === 'capped') push('Quantité limitée au stock disponible.', 'info')
   router.push({ name: 'cart' })
@@ -90,6 +97,23 @@ function addToCart() {
           <h1 class="mb-4 font-serif text-3xl font-bold md:text-5xl">{{ product.name }}</h1>
           <PriceTag :product="product" large class="mb-6" />
           <p class="mb-8 whitespace-pre-line leading-relaxed text-gray-600">{{ product.description }}</p>
+
+          <div class="mb-8 grid gap-4 sm:grid-cols-2">
+            <label class="text-sm font-medium">
+              Taille
+              <select v-model="selectedSize" class="glass-input mt-2 w-full rounded-xl px-4 py-3">
+                <option value="">Sans préférence</option>
+                <option v-for="size in sizes" :key="size" :value="size">{{ size }}</option>
+              </select>
+            </label>
+            <label class="text-sm font-medium">
+              Couleur
+              <select v-model="selectedColor" class="glass-input mt-2 w-full rounded-xl px-4 py-3">
+                <option value="">Sans préférence</option>
+                <option v-for="color in colors" :key="color" :value="color">{{ color }}</option>
+              </select>
+            </label>
+          </div>
 
           <div class="mb-8 flex flex-wrap items-center gap-6">
             <QuantityStepper v-if="!outOfStock" v-model="quantity" :max="product.stock" />

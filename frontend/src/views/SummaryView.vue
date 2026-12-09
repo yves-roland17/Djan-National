@@ -34,7 +34,7 @@ async function confirm() {
       address: c.deliveryLocation.trim(),
       deliveryDetails: c.deliveryDetails.trim() || undefined,
       comment: c.comment.trim() || undefined,
-      items: cart.items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+      items: cart.items.map((i) => ({ productId: i.productId, quantity: i.quantity, size: i.size, color: i.color })),
     })
 
     const subtotal = order.subtotal

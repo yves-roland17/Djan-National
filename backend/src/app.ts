@@ -353,15 +353,22 @@ function whatsapp(order: any) {
   if (order.comment) lines.push(`Commentaire : ${order.comment}`);
   lines.push('', 'Détail :');
   for (const item of order.items) {
+    const options = [
+      item.size && `Taille : ${item.size}`,
+      item.color && `Couleur : ${item.color}`,
+    ].filter(Boolean);
     lines.push(
       `- ${item.product.name} x${item.quantity} — ${(Number(item.unitPrice) * item.quantity).toLocaleString('fr-FR')} FCFA`,
     );
+    if (options.length) lines.push(`  ${options.join(' · ')}`);
     const image = item.product.images?.[0]?.url;
     if (image) lines.push(`  Image : ${image}`);
   }
   lines.push('', `Total : ${Number(order.total).toLocaleString('fr-FR')} FCFA`);
   return `https://wa.me/${config.whatsappPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
+const availableSizes = new Set(['M', 'L', 'XL', 'XXL', 'XXXL']);
+const availableColors = new Set(['Blanc', 'Noir', 'Rose', 'Gris', 'Rouge']);
 const orderInclude = {
   customer: true,
   items: {
@@ -387,6 +394,10 @@ app.post(
       number(item.quantity, 'quantity', true);
       if (item.quantity < 1)
         throw new HttpError(400, 'La quantité doit être positive');
+      if (item.size !== undefined && item.size !== null && !availableSizes.has(item.size))
+        throw new HttpError(400, 'Taille invalide');
+      if (item.color !== undefined && item.color !== null && !availableColors.has(item.color))
+        throw new HttpError(400, 'Couleur invalide');
     }
     for (const name of ['address', 'deliveryDetails', 'comment'])
       if (body[name] !== undefined && typeof body[name] !== 'string')
@@ -407,6 +418,8 @@ app.post(
       const items: Array<{
         productId: string;
         quantity: number;
+        size: string | null;
+        color: string | null;
         unitPrice: number;
       }> = [];
       for (const input of body.items) {
@@ -425,6 +438,8 @@ app.post(
         items.push({
           productId: product.id,
           quantity: input.quantity,
+          size: input.size ?? null,
+          color: input.color ?? null,
           unitPrice,
         });
         totalCents += Math.round(unitPrice * 100) * input.quantity;

@@ -169,7 +169,7 @@
         <p v-if="cur.comment" class="italic text-gray-600">« {{cur.comment}} »</p>
       </div>
       <table class="w-full text-sm mb-3"><tbody>
-        <tr v-for="it in cur.items"><td class="!px-0">{{it.name}} × {{it.qty}}</td><td class="!px-0 text-right">{{fmt(it.qty*it.price)}}</td></tr>
+        <tr v-for="it in cur.items"><td class="!px-0">{{it.name}} × {{it.qty}}<span v-if="it.size || it.color" class="block text-xs text-gray-500"><span v-if="it.size">Taille : {{it.size}}</span><span v-if="it.size && it.color"> · </span><span v-if="it.color">Couleur : {{it.color}}</span></span></td><td class="!px-0 text-right">{{fmt(it.qty*it.price)}}</td></tr>
         <tr><td class="!px-0 text-gray-500">Frais de livraison</td><td class="!px-0 text-right">{{fmt(cur.fee)}}</td></tr>
         <tr class="font-semibold"><td class="!px-0">Total</td><td class="!px-0 text-right">{{fmt(cur.total)}}</td></tr>
       </tbody></table>
@@ -257,7 +257,7 @@ export default {
     id: o.id, ref: '#' + String(o.id).slice(0, 8).toUpperCase(),
     name: o.customer?.fullName, phone: o.customer?.phone || '', place: o.customer?.address || '—',
     details: '', comment: '',
-    items: (o.items || []).map(i => ({ name: i.product?.name, qty: i.quantity, price: Number(i.unitPrice) })),
+    items: (o.items || []).map(i => ({ name: i.product?.name, qty: i.quantity, size: i.size, color: i.color, price: Number(i.unitPrice) })),
     fee: 0, total: Number(o.total),
     status: ST_API2UI[o.status], date: new Date(o.createdAt).toLocaleDateString('fr-FR'),
   });

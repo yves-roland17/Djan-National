@@ -33,6 +33,8 @@ export interface CartItem {
   productId: Id
   name: string
   image: string | null
+  size?: string | null
+  color?: string | null
   unitPrice: number
   regularPrice: number
   stock: number
@@ -99,7 +101,7 @@ export interface CreateOrderPayload {
   address: string
   deliveryDetails?: string
   comment?: string
-  items: { productId: Id; quantity: number }[]
+  items: { productId: Id; quantity: number; size?: string | null; color?: string | null }[]
 }
 
 /** Commande confirmée, conservée pour la page de confirmation. */
