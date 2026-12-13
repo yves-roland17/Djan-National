@@ -25,7 +25,37 @@
     <button class="btn2 text-left" @click="logout">Déconnexion</button>
   </aside>
 
-  <main class="flex-1 md:ml-60 p-4 md:p-8 pb-24 md:pb-8 min-w-0">
+  <!-- MENU MOBILE -->
+  <header class="mobile-header glass md:hidden fixed top-0 inset-x-0 z-40 flex items-center justify-between px-4">
+    <div class="font-serif text-xl font-bold">djan <span class="text-xs font-sans font-normal text-gray-500">admin</span></div>
+    <button
+      class="menu-toggle"
+      type="button"
+      :aria-expanded="mobileMenu"
+      aria-controls="mobile-navigation"
+      aria-label="Ouvrir le menu"
+      @click="mobileMenu = !mobileMenu"
+    >
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div v-if="mobileMenu" class="mobile-menu-backdrop md:hidden fixed inset-0 z-40" @click="mobileMenu = false">
+    <aside id="mobile-navigation" class="mobile-drawer glass h-full w-[min(82vw,18rem)] p-4" @click.stop>
+      <div class="flex items-center justify-between px-2 mb-8">
+        <div class="font-serif text-2xl font-bold">djan <span class="text-xs font-sans font-normal text-gray-500">admin</span></div>
+        <button type="button" class="drawer-close" aria-label="Fermer le menu" @click="mobileMenu = false">×</button>
+      </div>
+      <nav class="space-y-1">
+        <button v-for="n in nav" :key="n.k" type="button" @click="go(n.k)" class="w-full text-left px-3 py-2.5 rounded-xl text-sm flex justify-between items-center" :class="page===n.k?'bg-[#2c3e50] text-white':'hover:bg-white/60'">
+          {{n.l}}<span v-if="n.k==='orders'&&newCount" class="bg-orange-500 text-white text-xs rounded-full px-2">{{newCount}}</span>
+        </button>
+      </nav>
+      <button class="btn2 text-left mt-6 w-full" @click="logout">Déconnexion</button>
+    </aside>
+  </div>
+
+  <main class="flex-1 md:ml-60 p-4 pt-20 md:p-8 pb-24 md:pb-8 min-w-0">
     <h2 class="font-serif text-3xl font-bold mb-6">{{nav.find(n=>n.k===page).l}}</h2>
 
     <!-- DASHBOARD -->
@@ -114,10 +144,6 @@
     </section>
   </main>
 
-  <!-- NAV MOBILE -->
-  <nav class="glass md:hidden fixed bottom-0 inset-x-0 z-30 flex justify-around p-2" style="padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))">
-    <button v-for="n in nav" :key="n.k" @click="go(n.k)" class="text-xs px-2 py-1 rounded-lg" :class="page===n.k?'bg-[#2c3e50] text-white':''">{{n.s}}</button>
-  </nav>
 </div>
 
 <!-- MODALE -->
@@ -263,8 +289,8 @@ export default {
   });
 
   /* ---------- State ---------- */
-  const login = reactive({ email: '', pass: '', err: '' }), page = ref('dashboard');
   const nav = [{k:'dashboard',l:'Tableau de bord',s:'Accueil'},{k:'products',l:'Produits',s:'Produits'},{k:'categories',l:'Catégories',s:'Catég.'},{k:'stock',l:'Stocks',s:'Stocks'},{k:'orders',l:'Commandes',s:'Cmd'}];
+  const login = reactive({ email: '', pass: '', err: '' }), page = ref('dashboard'), mobileMenu = ref(false);
   const statuses = ['Nouvelle', 'Confirmée', 'Livrée', 'Annulée'];
   const cats = ref([]), products = ref([]), orders = ref([]);
   const dash = ref({ totalOrders: 0, pendingOrders: 0, totalRevenue: 0 });
@@ -273,7 +299,7 @@ export default {
   const catName=id=>(cats.value.find(c=>c.id===id)||{}).name||'—';
   const toast=t=>{msg.value=t;setTimeout(()=>msg.value='',2000)};
   const badge=s=>({'Nouvelle':'bg-orange-200 text-orange-800','Confirmée':'bg-sky-200 text-sky-800','Livrée':'bg-green-200 text-green-800','Annulée':'bg-red-200 text-red-800'}[s]);
-  const go=k=>{page.value=k;location.hash=k};
+  const go=k=>{page.value=k;location.hash=k;mobileMenu.value=false};
 
   /* ---------- Chargement ---------- */
   const loadCats = async () => { cats.value = (await api(R.categories)).map(mapCat); };
@@ -380,7 +406,7 @@ export default {
 
   if (token.value) loadAll();
 
-  return{auth,login,doLogin,logout,page,nav,go,statuses,cats,products,orders,q,fcat,oq,ost,modal,form,cur,err,msg,saving,fmt,catName,toast,badge,filteredProducts,filteredOrders,newCount,lowStock,stats,editProduct,editCat,pickFiles,delImage,save,toggleProduct,toggleCat,delProduct,delCat,setStock,adj,openOrder,setStatus,delOrder};
+  return{auth,login,doLogin,logout,page,nav,go,mobileMenu,statuses,cats,products,orders,q,fcat,oq,ost,modal,form,cur,err,msg,saving,fmt,catName,toast,badge,filteredProducts,filteredOrders,newCount,lowStock,stats,editProduct,editCat,pickFiles,delImage,save,toggleProduct,toggleCat,delProduct,delCat,setStock,adj,openOrder,setStatus,delOrder};
   }
 }
 </script>
