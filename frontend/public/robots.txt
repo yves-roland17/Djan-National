@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /panier
+Disallow: /commande
+Disallow: /commande/recapitulatif
+Disallow: /commande/confirmee
+
+Sitemap: https://djan-national.vercel.app/sitemap.xml
